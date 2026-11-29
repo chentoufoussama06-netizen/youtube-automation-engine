@@ -1136,6 +1136,20 @@
       "shortTitle": "Augustus Orders Tiberius to Divorce Vipsania",
       "article": "Augustus",
       "categoryId": "27"
+    },
+    {
+      "id": "story-saul-king-saul-fell-o",
+      "topic": "King Saul fell on his own sword during the Battle of Gilboa in 1010 BCE.",
+      "keywords": [
+        "Saul",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Saul Fell on His Own Sword",
+      "article": "Saul",
+      "categoryId": "27"
     }
   ]
 }
