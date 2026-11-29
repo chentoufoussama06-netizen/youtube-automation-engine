@@ -475,6 +475,20 @@
       "shortTitle": "Bounty mutineers abandoned the ship on a deserted island",
       "article": "HMS Bounty",
       "categoryId": "27"
+    },
+    {
+      "id": "story-rms-empress-of-irela-in-1914-the-ocea",
+      "topic": "In 1914 the ocean liner sank in the St. Lawrence River after a collision, taking 1,012 lives.",
+      "keywords": [
+        "RMS Empress of Ireland",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "RMS Empress of Ireland sank minutes after a single collision",
+      "article": "RMS Empress of Ireland",
+      "categoryId": "27"
     }
   ]
 }

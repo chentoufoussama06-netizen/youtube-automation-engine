@@ -2519,6 +2519,65 @@
       "shortTitle": "Christian Eriksen suffered cardiac arrest at Euro 2020",
       "article": "Christian Eriksen",
       "categoryId": "17"
+    },
+    {
+      "id": "story-romano-week-2026-11-29",
+      "topic": "Fabrizio Romano's football news, week to 2026-11-29",
+      "status": "short",
+      "shortTitle": "Fabrizio Romano's 5 Biggest Stories This Week",
+      "categoryId": "17",
+      "keywords": [
+        "Fabrizio Romano",
+        "transfer news",
+        "football news",
+        "Alejandro Garnacho",
+        "Nico Paz",
+        "Liverpool",
+        "Endrick",
+        "Marcus Rashford"
+      ]
+    },
+    {
+      "id": "story-son-heung-min-in-june-2022-son",
+      "topic": "In June 2022, Son received the Order of Sport Merit, Cheongnyong class, the highest order of merit for achievement in sports given to a South Korean citizen, for his achievements in football.",
+      "keywords": [
+        "Son Heung-min",
+        "football",
+        "football story",
+        "football legends"
+      ],
+      "status": "short",
+      "shortTitle": "Son Heung-min: Receiving South Korea’s Highest Sports Honour",
+      "article": "Son Heung-min",
+      "categoryId": "17"
+    },
+    {
+      "id": "story-wayne-rooney-however-rooney-a",
+      "topic": "However, Rooney announced his early retirement from international football with immediate effect on 23 August 2017, snubbing Southgate's recall.",
+      "keywords": [
+        "Wayne Rooney",
+        "football",
+        "football story",
+        "football legends"
+      ],
+      "status": "short",
+      "shortTitle": "Wayne Rooney: Snubbing Southgate’s Recall",
+      "article": "Wayne Rooney",
+      "categoryId": "17"
+    },
+    {
+      "id": "story-paolo-guerrero-in-2018-fifa-imp",
+      "topic": "In 2018 FIFA imposed a 14‑month doping ban on Guerrero after he tested positive for a banned stimulant.",
+      "keywords": [
+        "Paolo Guerrero",
+        "football",
+        "football story",
+        "football tragedy"
+      ],
+      "status": "short",
+      "shortTitle": "Paolo Guerrero receives 14-month doping ban",
+      "article": "Paolo Guerrero",
+      "categoryId": "17"
     }
   ]
 }
