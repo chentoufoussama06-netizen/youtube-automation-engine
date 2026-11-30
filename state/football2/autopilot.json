@@ -480,6 +480,25 @@
       "event": "story",
       "id": "story-saul-king-saul-fell-o",
       "url": "https://www.youtube.com/watch?v=ACD-3oowIEw"
+    },
+    {
+      "at": "2026-11-30T01:33:38.560Z",
+      "event": "sequel",
+      "id": "story-caligula-p2-41-ce-the-as",
+      "url": "https://www.youtube.com/watch?v=vS1NDXLRSMI"
+    },
+    {
+      "at": "2026-11-30T01:51:54.553Z",
+      "event": "story",
+      "id": "story-sumerian-cuneiform-by-3000-bc-sumer",
+      "url": "https://www.youtube.com/watch?v=mCKjgF-zcSI",
+      "variant": "explainer"
+    },
+    {
+      "at": "2026-11-30T02:06:24.091Z",
+      "event": "story",
+      "id": "story-cato-46-bce-cato-the",
+      "url": "https://www.youtube.com/watch?v=ZoaaEeDUtIU"
     }
   ],
   "pendingLinks": [],
@@ -501,6 +520,9 @@
     },
     "story-series-spartacus-p1": {
       "playlistId": "PLCdR12pH5ysA"
+    },
+    "story-caligula-41-ce-the-empero": {
+      "playlistId": "PLAfMfNVWbwk4"
     }
   }
 }

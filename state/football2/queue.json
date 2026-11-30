@@ -1150,6 +1150,48 @@
       "shortTitle": "Saul Fell on His Own Sword",
       "article": "Saul",
       "categoryId": "27"
+    },
+    {
+      "id": "story-caligula-p2-41-ce-the-as",
+      "topic": "41 CE – The assassins turn on Caligula’s family",
+      "keywords": [
+        "Caligula",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Caesonia and infant Julia Drusilla are murdered (Part 2)",
+      "article": "Caligula",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-sumerian-cuneiform-by-3000-bc-sumer",
+      "topic": "By 3000 BC Sumerians pressed a reed stylus into wet clay to record the world’s first writing.",
+      "keywords": [
+        "Sumerian cuneiform",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "Why Sumerians Invented Clay Tablet Writing",
+      "article": "Cuneiform",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-cato-46-bce-cato-the",
+      "topic": "46 BCE – Cato the Younger takes his own life rather than submit to Julius Caesar.",
+      "keywords": [
+        "Cato",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Cato the Younger Commits Suicide",
+      "article": "Cato the Younger",
+      "categoryId": "27"
     }
   ]
 }
