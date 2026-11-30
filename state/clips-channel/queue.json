@@ -489,6 +489,20 @@
       "shortTitle": "RMS Empress of Ireland sank minutes after a single collision",
       "article": "RMS Empress of Ireland",
       "categoryId": "27"
+    },
+    {
+      "id": "story-thetis-the-british-subm",
+      "topic": "The British submarine sank during a trial dive in Liverpool Bay in 1939, killing 99 crew members before the cause was revealed as a faulty hatch.",
+      "keywords": [
+        "Thetis",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Thetis sank on trial dive, 99 lost, faulty hatch blamed",
+      "article": "HMS Thetis (N25)",
+      "categoryId": "27"
     }
   ]
 }
