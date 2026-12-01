@@ -503,6 +503,20 @@
       "shortTitle": "Thetis sank on trial dive, 99 lost, faulty hatch blamed",
       "article": "HMS Thetis (N25)",
       "categoryId": "27"
+    },
+    {
+      "id": "story-housatonic-the-union-cruise",
+      "topic": "The Union cruiser Housatonic became the first warship sunk by a submarine when the Confederate H.L. Hunley torpedoed it in 1864.",
+      "keywords": [
+        "Housatonic",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Housatonic: First warship sunk by a submarine",
+      "article": "USS Housatonic (1861)",
+      "categoryId": "27"
     }
   ]
 }

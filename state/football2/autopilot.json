@@ -499,6 +499,25 @@
       "event": "story",
       "id": "story-cato-46-bce-cato-the",
       "url": "https://www.youtube.com/watch?v=ZoaaEeDUtIU"
+    },
+    {
+      "at": "2026-12-01T04:22:04.034Z",
+      "event": "story",
+      "id": "story-hannibal-in-218-bce-hanni",
+      "url": "https://www.youtube.com/watch?v=nR-c_fzbCuY"
+    },
+    {
+      "at": "2026-12-01T05:06:26.629Z",
+      "event": "story",
+      "id": "story-qanat-by-the-6th-centu",
+      "url": "https://www.youtube.com/watch?v=DlANN22_DQc",
+      "variant": "explainer"
+    },
+    {
+      "at": "2026-12-01T05:18:57.353Z",
+      "event": "story",
+      "id": "story-theodosius-i-theodosius-i-bec",
+      "url": "https://www.youtube.com/watch?v=nHr1It-bH1I"
     }
   ],
   "pendingLinks": [],

@@ -1192,6 +1192,48 @@
       "shortTitle": "Cato the Younger Commits Suicide",
       "article": "Cato the Younger",
       "categoryId": "27"
+    },
+    {
+      "id": "story-hannibal-in-218-bce-hanni",
+      "topic": "In 218 BCE Hannibal led his army, including war elephants, across the Alps into Italy.",
+      "keywords": [
+        "Hannibal",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Hannibal Crossed the Alps with Elephants",
+      "article": "Hannibal",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-qanat-by-the-6th-centu",
+      "topic": "By the 6th century BCE Persians were digging underground water tunnels that delivered groundwater to arid plains without pumps.",
+      "keywords": [
+        "Qanat",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "The Underground Waterways That Fed Persia",
+      "article": "Qanat",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-theodosius-i-theodosius-i-bec",
+      "topic": "Theodosius I becomes the last emperor to rule both the Eastern and Western Roman Empires in 395 CE.",
+      "keywords": [
+        "Theodosius I",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Theodosius I Unites a Split Roman Empire",
+      "article": "Theodosius I",
+      "categoryId": "27"
     }
   ]
 }
