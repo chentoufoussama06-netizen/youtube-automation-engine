@@ -517,6 +517,20 @@
       "shortTitle": "Housatonic: First warship sunk by a submarine",
       "article": "USS Housatonic (1861)",
       "categoryId": "27"
+    },
+    {
+      "id": "story-andrea-doria-the-italian-line",
+      "topic": "The Italian liner collided with the Swedish ship Stockholm in 1956 and sank, but 1,650 passengers were rescued in a dramatic night rescue.",
+      "keywords": [
+        "Andrea Doria",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Andrea Doria’s night collision led to a massive rescue",
+      "article": "SS Andrea Doria",
+      "categoryId": "27"
     }
   ]
 }
