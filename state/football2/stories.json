@@ -804,5 +804,33 @@
     "title": "Theodosius I Unites a Split Roman Empire",
     "at": "2026-12-01T05:18:45.465Z",
     "style": "v2"
+  },
+  {
+    "id": "story-roman-roads-from-300-bce-onw",
+    "subject": "Roman roads",
+    "article": "Roman roads",
+    "moment": "From 300 BCE onward Romans constructed roads with layered foundations, cambered surfaces, and drainage ditches to last millennia.",
+    "title": "Why Roman Roads Still Survive After 2,000 Years",
+    "at": "2026-12-02T04:59:00.748Z",
+    "style": "v2",
+    "variant": "explainer"
+  },
+  {
+    "id": "story-cyrus-the-younger-401-bce-cyrus-th",
+    "subject": "Cyrus the Younger",
+    "article": "Cyrus the Younger",
+    "moment": "401 BCE – Cyrus the Younger is killed at the Battle of Cunaxa while trying to seize the Persian throne.",
+    "title": "Cyrus the Younger Dies at Cunaxa",
+    "at": "2026-12-02T05:30:52.045Z",
+    "style": "v2"
+  },
+  {
+    "id": "story-cicero-cicero-was-execu",
+    "subject": "Cicero",
+    "article": "Cicero",
+    "moment": "Cicero was executed on the orders of the Second Triumvirate in 43 BCE.",
+    "title": "Cicero Murdered by the Second Triumvirate",
+    "at": "2026-12-02T05:44:28.103Z",
+    "style": "v2"
   }
 ]
