@@ -531,6 +531,20 @@
       "shortTitle": "Andrea Doria’s night collision led to a massive rescue",
       "article": "SS Andrea Doria",
       "categoryId": "27"
+    },
+    {
+      "id": "story-wilhelm-gustloff-in-january-1945",
+      "topic": "In January 1945 the German liner was torpedoed and sank in the Baltic, killing an estimated 9,400 people – the deadliest maritime disaster ever.",
+      "keywords": [
+        "Wilhelm Gustloff",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Wilhelm Gustloff sank, killing over 9,000 in 1945",
+      "article": "MV Wilhelm Gustloff",
+      "categoryId": "27"
     }
   ]
 }
