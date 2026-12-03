@@ -1,0 +1,17 @@
+Over a thousand years before Pythagoras, scribes were already using his rule. How did scribes calculate these exact sides centuries before Pythagoras was born? Long before Greek geometry, the Egyptian Middle Kingdom Berlin Papyrus 6619 used the Pythagorean triple 6:8:10. Around 300 BC, Euclid presented the oldest axiomatic proof in Euclid's Elements, utilizing squares and right triangles with sides $a$, $b$, and $c$. In one geometric proof, four triangles with sides $a$, $b$, and $c$ were arranged around a central square. Their total area equaled $2ab + c^2$. Shifting those same four triangles inside the outer square formed two new rectangles, delineating two smaller squares with areas $a^2$ and $b^2$. Because both outer square areas matched at $(a + b)^2$, the remaining components equated directly. Removing the four triangles from both sides left $a^2 + b^2 = c^2$. By dropping a perpendicular from the right angle to the hypotenuse, a dissection split the whole shape into two smaller, similar triangles. Their scaled areas preserved the exact same fundamental relation. Areas matched, numbers balanced, and geometry held firm.
+
+Source: https://en.wikipedia.org/wiki/Pythagorean_theorem
+Photos (Wikimedia Commons):
+• Plimpton 322.jpg — photo author unknown, Public domain
+• Chinese pythagoras.jpg — Unknown, Public domain
+• Bewijs stelling van Pythagoras.jpg — Florin De Gelder, CC BY-SA 3.0
+• Clay tablet, mathematical, geometric-algebraic, similar to the Pythagorean theorem. From Tell al-Dhabba'i, Iraq. 2003-1595 BCE. Iraq Museum.jpg — Osama Shukir Muhammed Amin FRCP(Glasg), CC BY-SA 4.0
+• Bhaskaracharya's second proof of Pythagorean Theorem.png — Mahusha, Public domain
+• Bhaskarachary's Proof of Pythagorean Theorem.png — Mahusha, CC BY 3.0
+• Papyrus Berlin 6619-A-1.jpg — Sandra Steiß (Scan), CC BY-SA 4.0
+• Papyrus Berlin 6619-A-2.jpg — Sandra Steiß (Scan), CC BY-SA 4.0
+• Euklid2.jpg — Justus van Gent, Public domain
+• Italian - Euclid - Google Art Project.jpg — Jusepe de Ribera (Spanish / Italian, 1591 - 1652) (1591 - 1652) – artist (Spanis, Public domain
+
+Music: "Heroic Age" by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/

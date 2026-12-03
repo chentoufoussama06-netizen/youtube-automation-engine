@@ -832,5 +832,33 @@
     "title": "Cicero Murdered by the Second Triumvirate",
     "at": "2026-12-02T05:44:28.103Z",
     "style": "v2"
+  },
+  {
+    "id": "story-hadrian-hadrian-ordered",
+    "subject": "Hadrian",
+    "article": "Hadrian's Wall",
+    "moment": "Hadrian ordered the construction of a massive frontier wall in Britain in 122 CE.",
+    "title": "Hadrian Built a 73-Mile Stone Wall",
+    "at": "2026-12-03T09:48:05.379Z",
+    "style": "v2"
+  },
+  {
+    "id": "story-nero-nero-allegedly-o",
+    "subject": "Nero",
+    "article": "Nero",
+    "moment": "Nero allegedly ordered the murder of his pregnant wife Poppaea Sabina in 65 CE.",
+    "title": "Nero Killed His Own Wife",
+    "at": "2026-12-03T10:01:05.155Z",
+    "style": "v2"
+  },
+  {
+    "id": "story-pythagorean-theorem-c-500-bce-greek",
+    "subject": "Pythagorean theorem",
+    "article": "Pythagorean theorem",
+    "moment": "c. 500 BCE Greek mathematicians proved the relationship of a right‑angled triangle’s sides, centuries before algebra.",
+    "title": "How the Greeks Discovered Pythagoras’ Rule",
+    "at": "2026-12-03T10:24:47.687Z",
+    "style": "v2",
+    "variant": "explainer"
   }
 ]
