@@ -545,6 +545,20 @@
       "shortTitle": "Wilhelm Gustloff sank, killing over 9,000 in 1945",
       "article": "MV Wilhelm Gustloff",
       "categoryId": "27"
+    },
+    {
+      "id": "story-uss-monitor-the-union-ironcl",
+      "topic": "The Union ironclad sank during a storm off Cape Hatteras in 1862, just months after its historic battle with the CSS Virginia.",
+      "keywords": [
+        "USS Monitor",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "USS Monitor sank in a storm after its famous battle",
+      "article": "USS Monitor",
+      "categoryId": "27"
     }
   ]
 }
