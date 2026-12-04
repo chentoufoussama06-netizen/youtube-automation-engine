@@ -1318,6 +1318,48 @@
       "shortTitle": "How the Greeks Discovered Pythagoras’ Rule",
       "article": "Pythagorean theorem",
       "categoryId": "27"
+    },
+    {
+      "id": "story-carthage-by-the-5th-centu",
+      "topic": "By the 5th century BCE Carthage had built a sophisticated double‑harbour system to protect its navy.",
+      "keywords": [
+        "Carthage",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "How Carthage Engineered Its Double Harbour",
+      "article": "Carthage",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-nefertiti-if-this-is-the-c",
+      "topic": "If this is the case, that influence and presumably Nefertiti's own life would have ended by Year 3 of Tutankhaten's reign when she died and the Boy King succeeded her around 1332 BC.",
+      "keywords": [
+        "Nefertiti",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Nefertiti Died in Year 3 of Tutankhaten's Reign",
+      "article": "Nefertiti",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-constantine-xi-palai-constantine-s-de",
+      "topic": "Constantine's death and the fall of Constantinople also marked the true birth of the Ottoman Empire, which dominated much of the eastern Mediterranean until its official dissolution in 1922.",
+      "keywords": [
+        "Constantine XI Palaiologos",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Constantine XI Dies as Constantinople Falls",
+      "article": "Constantine XI Palaiologos",
+      "categoryId": "27"
     }
   ]
 }

@@ -860,5 +860,33 @@
     "at": "2026-12-03T10:24:47.687Z",
     "style": "v2",
     "variant": "explainer"
+  },
+  {
+    "id": "story-carthage-by-the-5th-centu",
+    "subject": "Carthage",
+    "article": "Carthage",
+    "moment": "By the 5th century BCE Carthage had built a sophisticated double‑harbour system to protect its navy.",
+    "title": "How Carthage Engineered Its Double Harbour",
+    "at": "2026-12-04T11:34:13.270Z",
+    "style": "v2",
+    "variant": "explainer"
+  },
+  {
+    "id": "story-nefertiti-if-this-is-the-c",
+    "subject": "Nefertiti",
+    "article": "Nefertiti",
+    "moment": "If this is the case, that influence and presumably Nefertiti's own life would have ended by Year 3 of Tutankhaten's reign when she died and the Boy King succeeded her around 1332 BC.",
+    "title": "Nefertiti Died in Year 3 of Tutankhaten's Reign",
+    "at": "2026-12-04T11:55:14.682Z",
+    "style": "v2"
+  },
+  {
+    "id": "story-constantine-xi-palai-constantine-s-de",
+    "subject": "Constantine XI Palaiologos",
+    "article": "Constantine XI Palaiologos",
+    "moment": "Constantine's death and the fall of Constantinople also marked the true birth of the Ottoman Empire, which dominated much of the eastern Mediterranean until its official dissolution in 1922.",
+    "title": "Constantine XI Dies as Constantinople Falls",
+    "at": "2026-12-04T12:04:32.981Z",
+    "style": "v2"
   }
 ]
