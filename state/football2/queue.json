@@ -1360,6 +1360,48 @@
       "shortTitle": "Constantine XI Dies as Constantinople Falls",
       "article": "Constantine XI Palaiologos",
       "categoryId": "27"
+    },
+    {
+      "id": "story-vespasian-he-died-on-23-ju",
+      "topic": "He died on 23 June 79 AD, and was succeeded by his sons Titus and then Domitian.",
+      "keywords": [
+        "Vespasian",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Vespasian Dies, Succeeded by Sons Titus and Domitian",
+      "article": "Vespasian",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-great-pyramid-of-giz-the-great-pyrami",
+      "topic": "The Great Pyramid was completed around 2560 BCE using precisely cut limestone blocks without modern machinery.",
+      "keywords": [
+        "Great Pyramid of Giza",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "How the Great Pyramid Was Built Without Modern Tools",
+      "article": "Great Pyramid of Giza",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-themistocles-themistocles-fle",
+      "topic": "Themistocles fled to Persia after being ostracized in 470 BCE.",
+      "keywords": [
+        "Themistocles",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Themistocles Fled to Persia",
+      "article": "Themistocles",
+      "categoryId": "27"
     }
   ]
 }

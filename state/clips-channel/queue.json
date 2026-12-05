@@ -559,6 +559,20 @@
       "shortTitle": "USS Monitor sank in a storm after its famous battle",
       "article": "USS Monitor",
       "categoryId": "27"
+    },
+    {
+      "id": "story-city-of-benares-in-1940-a-german",
+      "topic": "In 1940 a German U‑boat torpedoed the British passenger liner carrying 90 child evacuees, killing 258 people.",
+      "keywords": [
+        "City of Benares",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "City of Benares torpedoed while ferrying child evacuees",
+      "article": "SS City of Benares",
+      "categoryId": "27"
     }
   ]
 }
