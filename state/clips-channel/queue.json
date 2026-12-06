@@ -573,6 +573,20 @@
       "shortTitle": "City of Benares torpedoed while ferrying child evacuees",
       "article": "SS City of Benares",
       "categoryId": "27"
+    },
+    {
+      "id": "story-lancastria-the-british-ocea",
+      "topic": "The British ocean liner was bombed and sank off St‑Nazaire in 1940, with an estimated 4,000–5,800 lives lost – the worst maritime disaster in British history.",
+      "keywords": [
+        "Lancastria",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Lancastria sank in 1940, killing over 4,000 people",
+      "article": "RMS Lancastria",
+      "categoryId": "27"
     }
   ]
 }

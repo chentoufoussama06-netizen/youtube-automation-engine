@@ -860,6 +860,12 @@
       "event": "story",
       "id": "story-emre-belozoglu-fenerbahce-were",
       "url": "https://www.youtube.com/watch?v=B5VXmsmy_PQ"
+    },
+    {
+      "at": "2026-12-06T01:41:26.859Z",
+      "event": "romano",
+      "id": "story-romano-week-2026-12-06",
+      "url": "https://www.youtube.com/watch?v=KVRlFCLOmQo"
     }
   ],
   "pendingLinks": [],
@@ -899,8 +905,8 @@
     }
   },
   "romano": {
-    "day": "2026-11-29",
-    "id": "story-romano-week-2026-11-29",
-    "url": "https://www.youtube.com/watch?v=Ug3cmDtrmFg"
+    "day": "2026-12-06",
+    "id": "story-romano-week-2026-12-06",
+    "url": "https://www.youtube.com/watch?v=KVRlFCLOmQo"
   }
 }
