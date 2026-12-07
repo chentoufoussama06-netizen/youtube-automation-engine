@@ -1444,6 +1444,48 @@
       "shortTitle": "Commodus Killed by a Wrestler in His Bath 💔",
       "article": "Commodus",
       "categoryId": "27"
+    },
+    {
+      "id": "story-pyramid-of-djoser-around-2670-bce",
+      "topic": "Around 2670 BCE the Step Pyramid introduced a revolutionary stone‑layering technique that pre‑dated the Great Pyramid.",
+      "keywords": [
+        "Pyramid of Djoser",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "How the First Pyramid Changed Stone Building",
+      "article": "Pyramid of Djoser",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-antinous-in-130-ce-the-be",
+      "topic": "In 130 CE the beloved companion of Emperor Hadrian drowned under mysterious circumstances in the Nile.",
+      "keywords": [
+        "Antinous",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Hadrian’s Lover Antinous Drowns in the Nile 💔",
+      "article": "Antinous",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-caesarion-executed-on-octa",
+      "topic": "executed on Octavian’s orders in 30 BCE after the fall of Alexandria",
+      "keywords": [
+        "Caesarion",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Caesarion Executed by Octavian After Alexandria’s Fall",
+      "article": "Caesarion",
+      "categoryId": "27"
     }
   ]
 }

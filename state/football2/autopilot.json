@@ -613,6 +613,25 @@
       "event": "story",
       "id": "story-commodus-192-ce-the-emper",
       "url": "https://www.youtube.com/watch?v=AImt7uJWAfA"
+    },
+    {
+      "at": "2026-12-07T01:23:21.149Z",
+      "event": "story",
+      "id": "story-pyramid-of-djoser-around-2670-bce",
+      "url": "https://www.youtube.com/watch?v=gr-pnx9LQaI",
+      "variant": "explainer"
+    },
+    {
+      "at": "2026-12-07T01:28:12.940Z",
+      "event": "story",
+      "id": "story-antinous-in-130-ce-the-be",
+      "url": "https://www.youtube.com/watch?v=9HzCrOgIwfs"
+    },
+    {
+      "at": "2026-12-07T01:39:17.588Z",
+      "event": "story",
+      "id": "story-caesarion-executed-on-octa",
+      "url": "https://www.youtube.com/watch?v=Dwm_5Ww0Bbw"
     }
   ],
   "pendingLinks": [],
