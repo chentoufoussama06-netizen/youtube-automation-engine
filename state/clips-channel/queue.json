@@ -587,6 +587,20 @@
       "shortTitle": "Lancastria sank in 1940, killing over 4,000 people",
       "article": "RMS Lancastria",
       "categoryId": "27"
+    },
+    {
+      "id": "story-lusitania-in-1915-the-ocea",
+      "topic": "In 1915 the ocean liner Lusitania was torpedoed by a German U‑boat, sinking in 18 minutes and killing 1,198 passengers and crew.",
+      "keywords": [
+        "Lusitania",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Lusitania torpedoed and sank in 18 minutes in 1915",
+      "article": "RMS Lusitania",
+      "categoryId": "27"
     }
   ]
 }
