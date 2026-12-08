@@ -1514,6 +1514,20 @@
       "shortTitle": "Hasdrubal Killed at Metaurus, Ending Hannibal’s Hope",
       "article": "Hasdrubal Barca",
       "categoryId": "27"
+    },
+    {
+      "id": "story-pythagoras-pythagoras-found",
+      "topic": "Pythagoras founded a secretive school that practiced communal living in 530 BCE",
+      "keywords": [
+        "Pythagoras",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Pythagoras Ran a Secret Commune",
+      "article": "Pythagoras",
+      "categoryId": "27"
     }
   ]
 }

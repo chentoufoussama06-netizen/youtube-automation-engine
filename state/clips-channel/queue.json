@@ -601,6 +601,20 @@
       "shortTitle": "Lusitania torpedoed and sank in 18 minutes in 1915",
       "article": "RMS Lusitania",
       "categoryId": "27"
+    },
+    {
+      "id": "story-uss-scorpion-in-may-1968-the",
+      "topic": "In May 1968 the nuclear submarine USS Scorpion vanished in the Atlantic with two nuclear torpedoes on board.",
+      "keywords": [
+        "USS Scorpion",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "USS Scorpion disappeared with nuclear weapons on board",
+      "article": "USS Scorpion (SSN-589)",
+      "categoryId": "27"
     }
   ]
 }
