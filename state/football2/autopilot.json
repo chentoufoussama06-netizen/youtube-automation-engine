@@ -651,6 +651,25 @@
       "event": "story",
       "id": "story-pythagoras-pythagoras-found",
       "url": "https://www.youtube.com/watch?v=oE01MB1cfCM"
+    },
+    {
+      "at": "2026-12-09T00:25:58.654Z",
+      "event": "story",
+      "id": "story-roman-surgery-procedures-recor",
+      "url": "https://www.youtube.com/watch?v=zH72wXimfrs",
+      "variant": "explainer"
+    },
+    {
+      "at": "2026-12-09T00:36:19.895Z",
+      "event": "story",
+      "id": "story-scipio-scipio-africanus",
+      "url": "https://www.youtube.com/watch?v=AMfq8HrNcJI"
+    },
+    {
+      "at": "2026-12-09T00:40:27.344Z",
+      "event": "story",
+      "id": "story-xerxes-i-465-bce-the-pers",
+      "url": "https://www.youtube.com/watch?v=136edOZpOgE"
     }
   ],
   "pendingLinks": [],

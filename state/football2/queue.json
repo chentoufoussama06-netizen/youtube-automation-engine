@@ -1528,6 +1528,48 @@
       "shortTitle": "Pythagoras Ran a Secret Commune",
       "article": "Pythagoras",
       "categoryId": "27"
+    },
+    {
+      "id": "story-roman-surgery-procedures-recor",
+      "topic": "Procedures recorded in the 1st‑century CE physician Celsus",
+      "keywords": [
+        "Roman surgery",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "How Romans Performed Surgery With Bronze Tools",
+      "article": "Surgery in ancient Rome",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-scipio-scipio-africanus",
+      "topic": "Scipio Africanus invaded Africa, forcing Hannibal to return to Carthage in 204 BCE.",
+      "keywords": [
+        "Scipio",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Scipio Took the War to Carthage’s Home Soil",
+      "article": "Scipio Africanus",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-xerxes-i-465-bce-the-pers",
+      "topic": "465 BCE – The Persian emperor is assassinated by court conspirators in Persia.",
+      "keywords": [
+        "Xerxes I",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Xerxes I Assassinated by Court Conspirators",
+      "article": "Xerxes I",
+      "categoryId": "27"
     }
   ]
 }
