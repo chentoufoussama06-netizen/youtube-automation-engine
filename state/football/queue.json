@@ -2833,6 +2833,34 @@
       "shortTitle": "Thierry Henry: The Olympic Silver That Ended His Coaching Dream",
       "article": "Thierry Henry",
       "categoryId": "17"
+    },
+    {
+      "id": "story-david-beckham-in-2018-beckham",
+      "topic": "In 2018, Beckham added to his collection a tattoo of a solar system covering the left side of his scalp.",
+      "keywords": [
+        "David Beckham",
+        "football",
+        "football story",
+        "football legends"
+      ],
+      "status": "short",
+      "shortTitle": "David Beckham: The Solar System Tattoo on His Scalp",
+      "article": "David Beckham",
+      "categoryId": "17"
+    },
+    {
+      "id": "story-kolo-toure-in-2011-toure-wa",
+      "topic": "In 2011 Touré was found guilty of doping after a positive test for a banned substance, earning a six‑month ban.",
+      "keywords": [
+        "Kolo Touré",
+        "football",
+        "football story",
+        "football tragedy"
+      ],
+      "status": "short",
+      "shortTitle": "Kolo Touré: Doping Ban After Positive Test",
+      "article": "Kolo Touré",
+      "categoryId": "17"
     }
   ]
 }

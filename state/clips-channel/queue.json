@@ -615,6 +615,20 @@
       "shortTitle": "USS Scorpion disappeared with nuclear weapons on board",
       "article": "USS Scorpion (SSN-589)",
       "categoryId": "27"
+    },
+    {
+      "id": "story-hood-the-british-batt",
+      "topic": "The British battlecruiser Hood was destroyed by a German battleship in the Denmark Strait in 1941, with only three survivors out of 1,418 crew.",
+      "keywords": [
+        "Hood",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Hood blown up, only 3 survived of 1,418 in 1941",
+      "article": "HMS Hood",
+      "categoryId": "27"
     }
   ]
 }

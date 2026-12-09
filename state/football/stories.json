@@ -1202,5 +1202,24 @@
     "at": "2026-12-08T03:17:03.009Z",
     "style": "v2",
     "variant": "megastar"
+  },
+  {
+    "id": "story-david-beckham-in-2018-beckham",
+    "subject": "David Beckham",
+    "article": "David Beckham",
+    "moment": "In 2018, Beckham added to his collection a tattoo of a solar system covering the left side of his scalp.",
+    "title": "David Beckham: The Solar System Tattoo on His Scalp",
+    "at": "2026-12-09T02:16:16.342Z",
+    "style": "v2",
+    "variant": "megastar"
+  },
+  {
+    "id": "story-kolo-toure-in-2011-toure-wa",
+    "subject": "Kolo Touré",
+    "article": "Kolo Touré",
+    "moment": "In 2011 Touré was found guilty of doping after a positive test for a banned substance, earning a six‑month ban.",
+    "title": "Kolo Touré: Doping Ban After Positive Test",
+    "at": "2026-12-09T02:23:51.224Z",
+    "style": "v2"
   }
 ]
