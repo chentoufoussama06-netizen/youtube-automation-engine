@@ -629,6 +629,20 @@
       "shortTitle": "Hood blown up, only 3 survived of 1,418 in 1941",
       "article": "HMS Hood",
       "categoryId": "27"
+    },
+    {
+      "id": "story-mv-dona-paz-the-philippine-f",
+      "topic": "The Philippine ferry collided with an oil tanker in 1987, sinking in minutes and killing an estimated 4,300 people – the deadliest peacetime maritime disaster.",
+      "keywords": [
+        "MV Dona Paz",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "MV Dona Paz collided, killing over 4,000 in the deadliest peacetime sinking",
+      "article": "Doña Paz",
+      "categoryId": "27"
     }
   ]
 }

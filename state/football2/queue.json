@@ -1570,6 +1570,20 @@
       "shortTitle": "Xerxes I Assassinated by Court Conspirators",
       "article": "Xerxes I",
       "categoryId": "27"
+    },
+    {
+      "id": "story-alcibiades-415-bce-athenian",
+      "topic": "415 BCE – Athenian commander Alcibiades defects to Sparta during the Peloponnesian War.",
+      "keywords": [
+        "Alcibiades",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Alcibiades Switches Sides and Joins Sparta",
+      "article": "Alcibiades",
+      "categoryId": "27"
     }
   ]
 }
