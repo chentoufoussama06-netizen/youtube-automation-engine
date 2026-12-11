@@ -1640,6 +1640,20 @@
       "shortTitle": "Roman Officials Betrayed Viriathus",
       "article": "Viriathus",
       "categoryId": "27"
+    },
+    {
+      "id": "story-caesar-caesar-crossed-t",
+      "topic": "Caesar crossed the Rubicon River, igniting civil war in 49 BCE.",
+      "keywords": [
+        "Caesar",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Caesar Crossed the Rubicon and Sparked War",
+      "article": "Julius Caesar",
+      "categoryId": "27"
     }
   ]
 }
