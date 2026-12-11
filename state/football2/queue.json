@@ -1626,6 +1626,20 @@
       "shortTitle": "How Rome Built the First Urban Sewer",
       "article": "Cloaca Maxima",
       "categoryId": "27"
+    },
+    {
+      "id": "story-viriathus-in-139-bce-the-l",
+      "topic": "In 139 BCE the Lusitanian leader Viriathus was betrayed and killed by Roman officials.",
+      "keywords": [
+        "Viriathus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Roman Officials Betrayed Viriathus",
+      "article": "Viriathus",
+      "categoryId": "27"
     }
   ]
 }

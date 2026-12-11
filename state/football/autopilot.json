@@ -920,6 +920,26 @@
       "id": "story-erling-haaland-after-suffering",
       "url": "https://www.youtube.com/watch?v=mqij6jLmkso",
       "variant": "megastar"
+    },
+    {
+      "at": "2026-12-11T03:13:22.418Z",
+      "event": "story",
+      "id": "story-javier-mascherano-in-2016-maschera",
+      "url": "https://www.youtube.com/watch?v=DAk0Obmyjh8"
+    },
+    {
+      "at": "2026-12-11T03:18:06.535Z",
+      "event": "story",
+      "id": "story-karim-benzema-in-late-january",
+      "url": "https://www.youtube.com/watch?v=svgzLYoINvg",
+      "variant": "megastar"
+    },
+    {
+      "at": "2026-12-11T03:28:47.431Z",
+      "event": "story",
+      "id": "story-neymar-after-missing-br",
+      "url": "https://www.youtube.com/watch?v=WRdN1aibUr4",
+      "variant": "megastar"
     }
   ],
   "pendingLinks": [],
