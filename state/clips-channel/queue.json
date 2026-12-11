@@ -643,6 +643,20 @@
       "shortTitle": "MV Dona Paz collided, killing over 4,000 in the deadliest peacetime sinking",
       "article": "Doña Paz",
       "categoryId": "27"
+    },
+    {
+      "id": "story-koombana-the-australian-c",
+      "topic": "The Australian coastal liner vanished in a cyclone off Western Australia in 1912, with all 150 aboard lost.",
+      "keywords": [
+        "Koombana",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Koombana vanished in a cyclone, 150 souls lost in 1912",
+      "article": "SS Koombana",
+      "categoryId": "27"
     }
   ]
 }
