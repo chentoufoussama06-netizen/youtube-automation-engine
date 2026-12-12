@@ -657,6 +657,20 @@
       "shortTitle": "Koombana vanished in a cyclone, 150 souls lost in 1912",
       "article": "SS Koombana",
       "categoryId": "27"
+    },
+    {
+      "id": "story-central-america-the-gold-laden-s",
+      "topic": "The gold‑laden side‑wheel steamer sank in a hurricane off the Carolina coast in 1857, and its treasure was finally recovered in 1988.",
+      "keywords": [
+        "Central America",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Central America sank with a fortune, found 131 years later",
+      "article": "SS Central America",
+      "categoryId": "27"
     }
   ]
 }
