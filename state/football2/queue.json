@@ -1682,6 +1682,20 @@
       "shortTitle": "Caracalla Ordered a Massacre in Alexandria",
       "article": "Caracalla",
       "categoryId": "27"
+    },
+    {
+      "id": "story-ptolemy-xii-he-was-expelled",
+      "topic": "He was expelled from Egypt by a popular uprising in 58 BCE.",
+      "keywords": [
+        "Ptolemy XII",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Ptolemy XII Was Ousted by His Own People",
+      "article": "Ptolemy XII Auletes",
+      "categoryId": "27"
     }
   ]
 }
