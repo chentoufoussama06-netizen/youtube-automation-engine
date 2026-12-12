@@ -1654,6 +1654,34 @@
       "shortTitle": "Caesar Crossed the Rubicon and Sparked War",
       "article": "Julius Caesar",
       "categoryId": "27"
+    },
+    {
+      "id": "story-alexander-the-great-alexander-dies-u",
+      "topic": "Alexander dies under mysterious circumstances in Babylon, 323 BCE",
+      "keywords": [
+        "Alexander the Great",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Alexander the Great Dies Mysteriously in Babylon",
+      "article": "Death of Alexander the Great",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-caracalla-in-215-ce-caraca",
+      "topic": "In 215 CE Caracalla ordered a brutal massacre of the population of Alexandria.",
+      "keywords": [
+        "Caracalla",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Caracalla Ordered a Massacre in Alexandria",
+      "article": "Caracalla",
+      "categoryId": "27"
     }
   ]
 }
