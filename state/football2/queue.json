@@ -1696,6 +1696,34 @@
       "shortTitle": "Ptolemy XII Was Ousted by His Own People",
       "article": "Ptolemy XII Auletes",
       "categoryId": "27"
+    },
+    {
+      "id": "story-cassander-cassander-ordere",
+      "topic": "Cassander ordered the murder of Alexander the Great’s mother Olympias in 316 BC.",
+      "keywords": [
+        "Cassander",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Cassander Slays Alexander’s Mother Olympias",
+      "article": "Cassander",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-mithridates-vi-mithridates-vi-t",
+      "topic": "Mithridates VI took his own life after his final defeat by the Romans in 63 BC.",
+      "keywords": [
+        "Mithridates VI",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Mithridates VI Ended His Life After Defeat 💔",
+      "article": "Mithridates VI Eupator",
+      "categoryId": "27"
     }
   ]
 }

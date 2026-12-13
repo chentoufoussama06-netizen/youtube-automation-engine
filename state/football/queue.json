@@ -2959,6 +2959,51 @@
       "shortTitle": "Cristiano Ronaldo: Gave Away His €600,000 Champions League Bonus",
       "article": "Cristiano Ronaldo",
       "categoryId": "17"
+    },
+    {
+      "id": "story-romano-week-2026-12-13",
+      "topic": "Fabrizio Romano's football news, week to 2026-12-13",
+      "status": "short",
+      "shortTitle": "Fabrizio Romano's 5 Biggest Stories This Week",
+      "categoryId": "17",
+      "keywords": [
+        "Fabrizio Romano",
+        "transfer news",
+        "football news",
+        "Vinícius Júnior",
+        "Valentín Barco",
+        "Kevin De Bruyne",
+        "Manchester United",
+        "Nico Paz"
+      ]
+    },
+    {
+      "id": "story-lionel-messi-at-the-2022-fifa",
+      "topic": "At the 2022 FIFA World Cup, Messi led Argentina to their first World Cup victory in 36 years, scoring twice in the final to defeat France.",
+      "keywords": [
+        "Lionel Messi",
+        "football",
+        "football story",
+        "football legends"
+      ],
+      "status": "short",
+      "shortTitle": "Lionel Messi: Scoring Twice to End Argentina’s 36-Year Wait",
+      "article": "Lionel Messi",
+      "categoryId": "17"
+    },
+    {
+      "id": "story-wayne-rooney-on-2-january-202",
+      "topic": "On 2 January 2024, Rooney was sacked by the club after winning just twice in 15 matches, leaving Birmingham in 20th position.",
+      "keywords": [
+        "Wayne Rooney",
+        "football",
+        "football story",
+        "football legends"
+      ],
+      "status": "short",
+      "shortTitle": "Wayne Rooney: Sacked After Two Wins in 15 Matches",
+      "article": "Wayne Rooney",
+      "categoryId": "17"
     }
   ]
 }

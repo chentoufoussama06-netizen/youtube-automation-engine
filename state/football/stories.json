@@ -1290,5 +1290,25 @@
     "at": "2026-12-12T06:39:10.779Z",
     "style": "v2",
     "variant": "megastar"
+  },
+  {
+    "id": "story-lionel-messi-at-the-2022-fifa",
+    "subject": "Lionel Messi",
+    "article": "Lionel Messi",
+    "moment": "At the 2022 FIFA World Cup, Messi led Argentina to their first World Cup victory in 36 years, scoring twice in the final to defeat France.",
+    "title": "Lionel Messi: Scoring Twice to End Argentina’s 36-Year Wait",
+    "at": "2026-12-13T02:05:47.228Z",
+    "style": "v2",
+    "variant": "megastar"
+  },
+  {
+    "id": "story-wayne-rooney-on-2-january-202",
+    "subject": "Wayne Rooney",
+    "article": "Wayne Rooney",
+    "moment": "On 2 January 2024, Rooney was sacked by the club after winning just twice in 15 matches, leaving Birmingham in 20th position.",
+    "title": "Wayne Rooney: Sacked After Two Wins in 15 Matches",
+    "at": "2026-12-13T02:12:56.199Z",
+    "style": "v2",
+    "variant": "megastar"
   }
 ]
