@@ -277,6 +277,18 @@
       "event": "story",
       "id": "story-central-america-the-gold-laden-s",
       "url": "https://www.youtube.com/watch?v=qVYe-vGYL1o"
+    },
+    {
+      "at": "2026-12-13T23:14:11.671Z",
+      "event": "sequel",
+      "id": "story-koombana-p2-1912-the-cur",
+      "url": "https://www.youtube.com/watch?v=BzOj1TYS_qg"
     }
-  ]
+  ],
+  "pendingLinks": [],
+  "series": {
+    "story-koombana-the-australian-c": {
+      "playlistId": "PLF1-D_Le1Urc"
+    }
+  }
 }

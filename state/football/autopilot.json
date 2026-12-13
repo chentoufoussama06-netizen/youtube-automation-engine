@@ -974,9 +974,24 @@
       "id": "story-wayne-rooney-on-2-january-202",
       "url": "https://www.youtube.com/watch?v=lDcyiVwmWV8",
       "variant": "megastar"
+    },
+    {
+      "at": "2026-12-13T23:07:25.231Z",
+      "event": "sequel",
+      "id": "story-karim-benzema-p2-31-august-20",
+      "url": "https://www.youtube.com/watch?v=NTpazy1ywtU"
     }
   ],
-  "pendingLinks": [],
+  "pendingLinks": [
+    {
+      "root": "story-karim-benzema-in-late-january",
+      "prev": "svgzLYoINvg",
+      "next": "NTpazy1ywtU",
+      "part": 2,
+      "subject": "Karim Benzema",
+      "tries": 1
+    }
+  ],
   "series": {
     "story-john-terry-in-2012-terry-wa": {
       "playlistId": "PLBtX8AND14sc"
@@ -1010,6 +1025,9 @@
     },
     "story-series-messi-argentina-p1": {
       "playlistId": "PLenaq2M1RPXg"
+    },
+    "story-karim-benzema-in-late-january": {
+      "playlistId": "PLcSAdNnc0x3Q"
     }
   },
   "romano": {

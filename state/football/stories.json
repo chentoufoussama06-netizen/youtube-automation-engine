@@ -1310,5 +1310,17 @@
     "at": "2026-12-13T02:12:56.199Z",
     "style": "v2",
     "variant": "megastar"
+  },
+  {
+    "id": "story-karim-benzema-p2-31-august-20",
+    "subject": "Karim Benzema",
+    "article": "Karim Benzema",
+    "moment": "31 August 2026 – Contract termination",
+    "title": "Benzema’s Al Hilal deal ends by mutual consent (Part 2)",
+    "at": "2026-12-13T23:07:17.494Z",
+    "style": "v2",
+    "sequelOf": "story-karim-benzema-in-late-january",
+    "part": 2,
+    "root": "story-karim-benzema-in-late-january"
   }
 ]

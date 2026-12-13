@@ -416,5 +416,17 @@
     "title": "Central America sank with a fortune, found 131 years later",
     "at": "2026-12-12T10:32:25.129Z",
     "style": "v2"
+  },
+  {
+    "id": "story-koombana-p2-1912-the-cur",
+    "subject": "Koombana",
+    "article": "SS Koombana",
+    "moment": "1912 – The cursed pearl and the legend of Koomba‑na",
+    "title": "A cursed pearl blamed for the disaster (Part 2)",
+    "at": "2026-12-13T23:14:03.668Z",
+    "style": "v2",
+    "sequelOf": "story-koombana-the-australian-c",
+    "part": 2,
+    "root": "story-koombana-the-australian-c"
   }
 ]
