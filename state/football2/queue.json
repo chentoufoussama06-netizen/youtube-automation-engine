@@ -1766,6 +1766,34 @@
       "shortTitle": "Spartacus Killed in His Last Battle",
       "article": "Spartacus",
       "categoryId": "27"
+    },
+    {
+      "id": "story-bessus-bessus-was-captu",
+      "topic": "Bessus was captured and executed by Alexander the Great in 329 BC for his betrayal of Darius III.",
+      "keywords": [
+        "Bessus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Bessus Executed by Alexander After Betrayal",
+      "article": "Bessus",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-sundial-first-egyptian-s",
+      "topic": "First Egyptian shadow clocks appeared around 1500 BCE.",
+      "keywords": [
+        "Sundial",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "The First Timekeepers: How Ancient Egyptians Made Sundials",
+      "article": "Sundial",
+      "categoryId": "27"
     }
   ]
 }

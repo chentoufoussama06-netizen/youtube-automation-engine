@@ -751,6 +751,19 @@
       "event": "story",
       "id": "story-socrates-socrates-was-con",
       "url": "https://www.youtube.com/watch?v=aVOR4cAxXXU"
+    },
+    {
+      "at": "2026-12-14T06:58:29.927Z",
+      "event": "story",
+      "id": "story-bessus-bessus-was-captu",
+      "url": "https://www.youtube.com/watch?v=HVzOFixtMFo"
+    },
+    {
+      "at": "2026-12-14T07:06:07.605Z",
+      "event": "story",
+      "id": "story-sundial-first-egyptian-s",
+      "url": "https://www.youtube.com/watch?v=5xHWjdzIpeY",
+      "variant": "explainer"
     }
   ],
   "pendingLinks": [],
