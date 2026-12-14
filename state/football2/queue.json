@@ -1752,6 +1752,20 @@
       "shortTitle": "Socrates Sentenced to Death by Poison",
       "article": "Socrates",
       "categoryId": "27"
+    },
+    {
+      "id": "story-spartacus-in-71-bce-sparta",
+      "topic": "In 71 BCE Spartacus was killed during the final Roman assault on his rebel army in Lucania.",
+      "keywords": [
+        "Spartacus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Spartacus Killed in His Last Battle",
+      "article": "Spartacus",
+      "categoryId": "27"
     }
   ]
 }

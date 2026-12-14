@@ -1322,5 +1322,15 @@
     "sequelOf": "story-karim-benzema-in-late-january",
     "part": 2,
     "root": "story-karim-benzema-in-late-january"
+  },
+  {
+    "id": "story-son-heung-min-in-the-second-pr",
+    "subject": "Son Heung-min",
+    "article": "Son Heung-min",
+    "moment": "In the second Premier League match of the 2020–21 season, Son scored four goals, all assisted by Harry Kane, in a 5–2 win against Southampton and the first League win and away win of the season.",
+    "title": "Son Heung-min: Four Goals in One Match",
+    "at": "2026-12-14T04:35:15.717Z",
+    "style": "v2",
+    "variant": "megastar"
   }
 ]
