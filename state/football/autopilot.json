@@ -982,16 +982,7 @@
       "url": "https://www.youtube.com/watch?v=NTpazy1ywtU"
     }
   ],
-  "pendingLinks": [
-    {
-      "root": "story-karim-benzema-in-late-january",
-      "prev": "svgzLYoINvg",
-      "next": "NTpazy1ywtU",
-      "part": 2,
-      "subject": "Karim Benzema",
-      "tries": 1
-    }
-  ],
+  "pendingLinks": [],
   "series": {
     "story-john-terry-in-2012-terry-wa": {
       "playlistId": "PLBtX8AND14sc"

@@ -1738,6 +1738,20 @@
       "shortTitle": "The Dark History of Rome’s First Sewer",
       "article": "Cloaca Maxima",
       "categoryId": "27"
+    },
+    {
+      "id": "story-socrates-socrates-was-con",
+      "topic": "Socrates was condemned to die by hemlock in 399 BCE.",
+      "keywords": [
+        "Socrates",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Socrates Sentenced to Death by Poison",
+      "article": "Socrates",
+      "categoryId": "27"
     }
   ]
 }
