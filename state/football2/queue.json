@@ -1808,6 +1808,34 @@
       "shortTitle": "Horemheb Died Childless, Ending Egypt’s 18th Dynasty",
       "article": "Horemheb",
       "categoryId": "27"
+    },
+    {
+      "id": "story-roman-concrete-during-the-1st-c",
+      "topic": "During the 1st century CE the Romans added volcanic ash to lime mortar, giving the mix self‑healing properties that still baffle modern scientists.",
+      "keywords": [
+        "Roman concrete",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "The Self-Healing Secret of Roman Concrete",
+      "article": "Roman concrete",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-hannibal-hannibal-took-hi",
+      "topic": "Hannibal took his own life in Bithynia to avoid capture in 183 BCE.",
+      "keywords": [
+        "Hannibal",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Hannibal Took His Own Life in Bithynia",
+      "article": "Hannibal",
+      "categoryId": "27"
     }
   ]
 }
