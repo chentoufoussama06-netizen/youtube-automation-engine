@@ -685,6 +685,20 @@
       "shortTitle": "A cursed pearl blamed for the disaster (Part 2)",
       "article": "SS Koombana",
       "categoryId": "27"
+    },
+    {
+      "id": "story-rena-ran-aground-on-a",
+      "topic": "Ran aground on Astrolabe Reef in 2011, later breaking apart and spilling fuel.",
+      "keywords": [
+        "Rena",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Rena grounded and split, causing New Zealand’s worst marine oil spill",
+      "article": "MV Rena",
+      "categoryId": "27"
     }
   ]
 }

@@ -428,5 +428,14 @@
     "sequelOf": "story-koombana-the-australian-c",
     "part": 2,
     "root": "story-koombana-the-australian-c"
+  },
+  {
+    "id": "story-rena-ran-aground-on-a",
+    "subject": "Rena",
+    "article": "MV Rena",
+    "moment": "Ran aground on Astrolabe Reef in 2011, later breaking apart and spilling fuel.",
+    "title": "Rena grounded and split, causing New Zealand’s worst marine oil spill",
+    "at": "2026-12-16T20:38:15.891Z",
+    "style": "v2"
   }
 ]
