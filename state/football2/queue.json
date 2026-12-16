@@ -1836,6 +1836,48 @@
       "shortTitle": "Hannibal Took His Own Life in Bithynia",
       "article": "Hannibal",
       "categoryId": "27"
+    },
+    {
+      "id": "story-minoan-fresco-during-the-17th",
+      "topic": "During the 17th century BCE on Crete Minoan painters used a wet‑in‑wet technique with natural pigments to create vivid wall paintings that survived volcanic ash.",
+      "keywords": [
+        "Minoan fresco",
+        "ancient history",
+        "history facts",
+        "ancient engineering"
+      ],
+      "status": "short",
+      "shortTitle": "How Minoan Frescoes Stayed Bright After a Volcano",
+      "article": "Minoan art",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-artemisia-artemisia-i-comm",
+      "topic": "Artemisia I commanded a Persian fleet at the Battle of Salamis in 480 BC and survived the defeat.",
+      "keywords": [
+        "Artemisia",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Artemisia Fought at Salamis and Lived",
+      "article": "Artemisia I of Caria",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-cassius-cassius-committe",
+      "topic": "Cassius committed suicide following the defeat at the Battle of Philippi in 42 BCE.",
+      "keywords": [
+        "Cassius",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Cassius Took His Own Life After Philippi 💔",
+      "article": "Gaius Cassius Longinus",
+      "categoryId": "27"
     }
   ]
 }

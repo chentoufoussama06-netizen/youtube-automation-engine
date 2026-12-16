@@ -783,6 +783,25 @@
       "event": "story",
       "id": "story-hannibal-hannibal-took-hi",
       "url": "https://www.youtube.com/watch?v=f4tt7jcap-w"
+    },
+    {
+      "at": "2026-12-16T03:17:57.618Z",
+      "event": "story",
+      "id": "story-minoan-fresco-during-the-17th",
+      "url": "https://www.youtube.com/watch?v=EWiUHhns7jQ",
+      "variant": "explainer"
+    },
+    {
+      "at": "2026-12-16T03:30:47.911Z",
+      "event": "story",
+      "id": "story-artemisia-artemisia-i-comm",
+      "url": "https://www.youtube.com/watch?v=XFEg9Wue8b0"
+    },
+    {
+      "at": "2026-12-16T03:41:14.201Z",
+      "event": "story",
+      "id": "story-cassius-cassius-committe",
+      "url": "https://www.youtube.com/watch?v=mh6HcYN-gNI"
     }
   ],
   "pendingLinks": [],
