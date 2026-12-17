@@ -1878,6 +1878,48 @@
       "shortTitle": "Cassius Took His Own Life After Philippi 💔",
       "article": "Gaius Cassius Longinus",
       "categoryId": "27"
+    },
+    {
+      "id": "story-hatshepsut-the-female-phara",
+      "topic": "The female pharaoh Hatshepsut dies under mysterious circumstances, 1457 BCE.",
+      "keywords": [
+        "Hatshepsut",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Hatshepsut’s Mysterious Death",
+      "article": "Hatshepsut",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-severus-alexander-severus-alexande",
+      "topic": "Severus Alexander was killed by his own soldiers in a mutiny in 235 CE.",
+      "keywords": [
+        "Severus Alexander",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Severus Alexander Killed by His Own Soldiers in a Mutiny",
+      "article": "Severus Alexander",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-pericles-pericles-died-of",
+      "topic": "Pericles died of the plague that struck Athens during the Peloponnesian War in 429 BC.",
+      "keywords": [
+        "Pericles",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Pericles Succumbs to Athens’ Deadly Plague",
+      "article": "Pericles",
+      "categoryId": "27"
     }
   ]
 }
