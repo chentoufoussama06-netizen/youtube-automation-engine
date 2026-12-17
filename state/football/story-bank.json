@@ -1,29 +1,17 @@
 {
- "builtAt": "2026-12-03T10:47:31.306Z",
+ "builtAt": "2026-12-17T14:36:04.498Z",
  "entries": [
   {
    "article": "Cristiano Ronaldo",
-   "views": 590310,
+   "views": 528240,
    "from": "Ballon d'Or winners",
    "about": "Portuguese footballer (born 1985)"
   },
   {
    "article": "Lionel Messi",
-   "views": 346200,
+   "views": 290250,
    "from": "Ballon d'Or winners",
    "about": "Argentine footballer (born 1987)"
-  },
-  {
-   "article": "Jesús de Miguel",
-   "views": 245940,
-   "from": "Association football players who died while playing",
-   "about": ""
-  },
-  {
-   "article": "Harry Kane",
-   "views": 243420,
-   "from": "Ballon d'Or winners",
-   "about": "English footballer (born 1993)"
   },
   {
    "article": "Ultras Sur",
@@ -32,418 +20,448 @@
    "about": ""
   },
   {
-   "article": "Ronaldinho",
-   "views": 147060,
-   "from": "Ballon d'Or winners",
-   "about": "Brazilian footballer (born 1980)"
-  },
-  {
    "article": "Ronaldo (Brazilian footballer)",
-   "views": 141000,
+   "views": 150900,
    "from": "Ballon d'Or winners",
    "about": "Brazilian footballer (born 1976)"
   },
   {
-   "article": "Zinedine Zidane",
-   "views": 103590,
+   "article": "Harry Kane",
+   "views": 138990,
    "from": "Ballon d'Or winners",
-   "about": "French football player and manager (born 1972)"
+   "about": ""
   },
   {
-   "article": "Diego Maradona",
-   "views": 93930,
+   "article": "Ronaldinho",
+   "views": 129600,
+   "from": "Ballon d'Or winners",
+   "about": "Brazilian footballer (born 1980)"
+  },
+  {
+   "article": "Pep Guardiola",
+   "views": 101760,
    "from": "Doping cases in association football",
    "about": ""
   },
   {
    "article": "Uruguayan Air Force Flight 571",
-   "views": 78810,
+   "views": 84630,
    "from": "Aviation accidents and incidents involving sports teams",
    "about": ""
   },
   {
+   "article": "Zinedine Zidane",
+   "views": 80820,
+   "from": "Ballon d'Or winners",
+   "about": "French football player and manager (born 1972)"
+  },
+  {
    "article": "Karim Benzema",
-   "views": 73200,
+   "views": 77400,
    "from": "Ballon d'Or winners",
    "about": ""
   },
   {
-   "article": "Luka Modrić",
-   "views": 70530,
-   "from": "Ballon d'Or winners",
-   "about": "Croatian footballer (born 1985)"
-  },
-  {
    "article": "Paul Pogba",
-   "views": 68610,
+   "views": 70650,
    "from": "Doping cases in association football",
    "about": ""
   },
   {
-   "article": "Michael Owen",
-   "views": 65940,
+   "article": "Luka Modrić",
+   "views": 66720,
    "from": "Ballon d'Or winners",
-   "about": "English footballer (born 1979)"
+   "about": "Croatian footballer (born 1985)"
   },
   {
    "article": "George Best",
    "views": 62610,
    "from": "Ballon d'Or winners",
-   "about": "Northern Irish footballer (1946–2005)"
-  },
-  {
-   "article": "Kaká",
-   "views": 61710,
-   "from": "Ballon d'Or winners",
    "about": ""
   },
   {
-   "article": "Ousmane Dembélé",
-   "views": 51330,
+   "article": "Michael Owen",
+   "views": 55950,
+   "from": "Ballon d'Or winners",
+   "about": "English footballer (born 1979)"
+  },
+  {
+   "article": "Kaká",
+   "views": 49500,
    "from": "Ballon d'Or winners",
    "about": ""
   },
   {
    "article": "Manchester Arena bombing",
-   "views": 51060,
+   "views": 49410,
    "from": "Stadium disasters",
    "about": ""
   },
   {
-   "article": "2025 Potomac River mid-air collision",
-   "views": 49200,
-   "from": "Aviation accidents and incidents involving sports teams",
-   "about": ""
-  },
-  {
-   "article": "Johan Cruyff",
-   "views": 48240,
-   "from": "Ballon d'Or winners",
-   "about": ""
-  },
-  {
-   "article": "Mesut Özil",
-   "views": 45900,
+   "article": "Mason Greenwood",
+   "views": 47880,
    "from": "Association football controversies",
    "about": ""
   },
   {
    "article": "Rodri",
-   "views": 45660,
+   "views": 46200,
    "from": "Ballon d'Or winners",
    "about": "Spanish footballer (born 1996)"
   },
   {
-   "article": "Rio Ferdinand",
-   "views": 43590,
-   "from": "Doping cases in association football",
-   "about": ""
-  },
-  {
-   "article": "Luís Figo",
-   "views": 41340,
+   "article": "Johan Cruyff",
+   "views": 44070,
    "from": "Ballon d'Or winners",
    "about": ""
   },
   {
+   "article": "Ousmane Dembélé",
+   "views": 43350,
+   "from": "Ballon d'Or winners",
+   "about": ""
+  },
+  {
+   "article": "Mesut Özil",
+   "views": 42090,
+   "from": "Association football controversies",
+   "about": "German footballer (born 1988)"
+  },
+  {
+   "article": "2025 Potomac River mid-air collision",
+   "views": 37950,
+   "from": "Aviation accidents and incidents involving sports teams",
+   "about": ""
+  },
+  {
+   "article": "Rio Ferdinand",
+   "views": 34680,
+   "from": "Doping cases in association football",
+   "about": ""
+  },
+  {
    "article": "George Weah",
-   "views": 36570,
+   "views": 32430,
    "from": "Ballon d'Or winners",
    "about": "President of Liberia from 2018 to 2024"
   },
   {
    "article": "Kevin Keegan",
-   "views": 36480,
+   "views": 32040,
    "from": "Ballon d'Or winners",
    "about": ""
   },
   {
+   "article": "André Onana",
+   "views": 32010,
+   "from": "Doping cases in association football",
+   "about": "Cameroonian footballer (born 1996)"
+  },
+  {
    "article": "Andriy Shevchenko",
-   "views": 35430,
+   "views": 31170,
    "from": "Ballon d'Or winners",
    "about": "Ukrainian footballer and manager (born 1976))"
   },
   {
+   "article": "John Terry",
+   "views": 29550,
+   "from": "Association football controversies",
+   "about": ""
+  },
+  {
+   "article": "Hillsborough disaster",
+   "views": 29250,
+   "from": "Association football controversies",
+   "about": ""
+  },
+  {
+   "article": "Luís Figo",
+   "views": 28980,
+   "from": "Ballon d'Or winners",
+   "about": ""
+  },
+  {
    "article": "Roberto Baggio",
-   "views": 33990,
+   "views": 28500,
+   "from": "Ballon d'Or winners",
+   "about": ""
+  },
+  {
+   "article": "Ruud Gullit",
+   "views": 28350,
+   "from": "Ballon d'Or winners",
+   "about": ""
+  },
+  {
+   "article": "Marco van Basten",
+   "views": 27870,
+   "from": "Ballon d'Or winners",
+   "about": "Dutch football player and manager (born 1964)"
+  },
+  {
+   "article": "Bobby Charlton",
+   "views": 27750,
+   "from": "Ballon d'Or winners",
+   "about": "English footballer (1937–2023)"
+  },
+  {
+   "article": "Rivaldo",
+   "views": 27450,
+   "from": "Ballon d'Or winners",
+   "about": "Brazilian footballer (born 1972)"
+  },
+  {
+   "article": "Franz Beckenbauer",
+   "views": 27060,
    "from": "Ballon d'Or winners",
    "about": ""
   },
   {
    "article": "Dani Alves",
-   "views": 33330,
+   "views": 26610,
    "from": "Association football controversies",
    "about": ""
   },
   {
-   "article": "Bobby Charlton",
-   "views": 32580,
-   "from": "Ballon d'Or winners",
-   "about": "English footballer (1937–2023)"
-  },
-  {
-   "article": "Marco van Basten",
-   "views": 32280,
-   "from": "Ballon d'Or winners",
-   "about": "Dutch football player and manager (born 1964)"
-  },
-  {
-   "article": "Hillsborough disaster",
-   "views": 31380,
-   "from": "Association football controversies",
+   "article": "Jesús de Miguel",
+   "views": 26250,
+   "from": "Association football players who died while playing",
    "about": ""
-  },
-  {
-   "article": "John Terry",
-   "views": 31380,
-   "from": "Association football controversies",
-   "about": ""
-  },
-  {
-   "article": "André Onana",
-   "views": 31290,
-   "from": "Doping cases in association football",
-   "about": "Cameroonian footballer (born 1996)"
-  },
-  {
-   "article": "Franz Beckenbauer",
-   "views": 30840,
-   "from": "Ballon d'Or winners",
-   "about": "German footballer (1945–2024)"
-  },
-  {
-   "article": "Ruud Gullit",
-   "views": 29760,
-   "from": "Ballon d'Or winners",
-   "about": ""
-  },
-  {
-   "article": "Rivaldo",
-   "views": 29730,
-   "from": "Ballon d'Or winners",
-   "about": "Brazilian footballer (born 1972)"
   },
   {
    "article": "Lev Yashin",
-   "views": 28980,
+   "views": 24960,
    "from": "Ballon d'Or winners",
    "about": "Soviet footballer (1929–1990)"
   },
   {
    "article": "Fabio Cannavaro",
-   "views": 27960,
+   "views": 23460,
    "from": "Ballon d'Or winners",
-   "about": "Italian footballer (born 1973)"
-  },
-  {
-   "article": "Mykhailo Mudryk",
-   "views": 26910,
-   "from": "Doping cases in association football",
    "about": ""
   },
   {
+   "article": "Manchester City F.C. financial breaches scandal",
+   "views": 22530,
+   "from": "Association football controversies",
+   "about": "English football scandal since 2018"
+  },
+  {
    "article": "Alfredo Di Stéfano",
-   "views": 25920,
+   "views": 21570,
    "from": "Ballon d'Or winners",
    "about": "Argentine footballer (1926–2014)"
   },
   {
-   "article": "Lothar Matthäus",
-   "views": 23580,
-   "from": "Ballon d'Or winners",
-   "about": "German footballer (born 1961)"
-  },
-  {
-   "article": "Gerd Müller",
-   "views": 23250,
-   "from": "Ballon d'Or winners",
-   "about": "German footballer (1945–2021)"
-  },
-  {
-   "article": "Sam Allardyce",
-   "views": 21750,
-   "from": "Association football controversies",
-   "about": ""
-  },
-  {
-   "article": "Eusébio",
-   "views": 21450,
-   "from": "Ballon d'Or winners",
-   "about": "Portuguese footballer (1942–2014)"
-  },
-  {
    "article": "Munich air disaster",
-   "views": 21090,
+   "views": 21330,
    "from": "Aviation accidents and incidents involving sports teams",
    "about": ""
   },
   {
-   "article": "Michel Platini",
-   "views": 20490,
-   "from": "Ballon d'Or winners",
-   "about": "French football administrator and player (born 1955)"
-  },
-  {
-   "article": "Hristo Stoichkov",
+   "article": "Lothar Matthäus",
    "views": 20370,
    "from": "Ballon d'Or winners",
-   "about": "Bulgarian footballer (born 1966)"
-  },
-  {
-   "article": "Karl-Heinz Rummenigge",
-   "views": 19890,
-   "from": "Ballon d'Or winners",
-   "about": "German football executive and former player (born 1955)"
+   "about": "German footballer (born 1961)"
   },
   {
    "article": "Death of Otávio Jordão da Silva",
-   "views": 19860,
+   "views": 19590,
    "from": "Association football riots",
    "about": "2013 death of a Brazilian football referee"
   },
   {
    "article": "Edgar Davids",
-   "views": 19020,
+   "views": 18630,
    "from": "Doping cases in association football",
    "about": ""
   },
   {
-   "article": "Denis Law",
+   "article": "Sam Allardyce",
    "views": 18360,
+   "from": "Association football controversies",
+   "about": ""
+  },
+  {
+   "article": "Heysel Stadium disaster",
+   "views": 18360,
+   "from": "Association football controversies",
+   "about": ""
+  },
+  {
+   "article": "Michel Platini",
+   "views": 18330,
    "from": "Ballon d'Or winners",
-   "about": "Scottish footballer (1940–2025)"
+   "about": "French football administrator and player (born 1955)"
+  },
+  {
+   "article": "Altamont Free Concert",
+   "views": 18000,
+   "from": "Stadium disasters",
+   "about": "1969 music festival in northern California"
+  },
+  {
+   "article": "Denis Law",
+   "views": 17850,
+   "from": "Ballon d'Or winners",
+   "about": ""
+  },
+  {
+   "article": "Gerd Müller",
+   "views": 17790,
+   "from": "Ballon d'Or winners",
+   "about": "German footballer (1945–2021)"
+  },
+  {
+   "article": "Hristo Stoichkov",
+   "views": 17790,
+   "from": "Ballon d'Or winners",
+   "about": "Bulgarian footballer (born 1966)"
+  },
+  {
+   "article": "Samir Nasri",
+   "views": 17220,
+   "from": "Doping cases in association football",
+   "about": ""
+  },
+  {
+   "article": "Karl-Heinz Rummenigge",
+   "views": 16110,
+   "from": "Ballon d'Or winners",
+   "about": "German football executive and former player (born 1955)"
+  },
+  {
+   "article": "LaMia Flight 2933",
+   "views": 15900,
+   "from": "Aviation accidents and incidents involving sports teams",
+   "about": ""
+  },
+  {
+   "article": "Eusébio",
+   "views": 15840,
+   "from": "Ballon d'Or winners",
+   "about": ""
+  },
+  {
+   "article": "Pavel Nedvěd",
+   "views": 15180,
+   "from": "Ballon d'Or winners",
+   "about": "Czech footballer (born 1972)"
   },
   {
    "article": "Stanley Matthews",
-   "views": 17850,
+   "views": 14670,
    "from": "Ballon d'Or winners",
    "about": "English footballer (1915–2000)"
   },
   {
    "article": "Gianluca Prestianni",
-   "views": 17790,
+   "views": 12300,
    "from": "Association football controversies",
    "about": "Argentine footballer (born 2006)"
   },
   {
-   "article": "Pavel Nedvěd",
-   "views": 16770,
-   "from": "Ballon d'Or winners",
-   "about": "Czech footballer (born 1972)"
+   "article": "Fred (footballer, born 1993)",
+   "views": 12060,
+   "from": "Doping cases in association football",
+   "about": ""
   },
   {
    "article": "Southern Airways Flight 932",
-   "views": 16320,
+   "views": 11880,
    "from": "Aviation accidents and incidents involving sports teams",
    "about": ""
   },
   {
-   "article": "Manchester City F.C. financial breaches scandal",
-   "views": 15870,
+   "article": "Negreira case",
+   "views": 11670,
    "from": "Association football controversies",
-   "about": ""
+   "about": "Spanish football scandal"
   },
   {
-   "article": "Emre Belözoğlu",
-   "views": 15420,
+   "article": "Bruce Grobbelaar",
+   "views": 11310,
    "from": "Association football controversies",
-   "about": ""
+   "about": "Zimbabwean footballer and manager (born 1957)"
   },
   {
-   "article": "Paddy Lacey",
-   "views": 15210,
-   "from": "Doping cases in association football",
-   "about": ""
-  },
-  {
-   "article": "Samir Nasri",
-   "views": 15000,
-   "from": "Doping cases in association football",
-   "about": ""
-  },
-  {
-   "article": "Thomas Partey",
-   "views": 13560,
-   "from": "Association football controversies",
-   "about": ""
-  },
-  {
-   "article": "LaMia Flight 2933",
-   "views": 13410,
-   "from": "Aviation accidents and incidents involving sports teams",
-   "about": ""
-  },
-  {
-   "article": "Football War",
-   "views": 12480,
+   "article": "John Fashanu",
+   "views": 11190,
    "from": "Association football controversies",
    "about": ""
   },
   {
    "article": "Jean-Pierre Papin",
-   "views": 12060,
+   "views": 10980,
    "from": "Ballon d'Or winners",
    "about": "French football manager (born 1963)"
   },
   {
-   "article": "Paolo Rossi",
-   "views": 11790,
-   "from": "Ballon d'Or winners",
-   "about": "Italian footballer (1956–2020)"
-  },
-  {
-   "article": "AS Adema 149–0 SO l'Emyrne",
-   "views": 11490,
+   "article": "Emre Belözoğlu",
+   "views": 10890,
    "from": "Association football controversies",
    "about": ""
   },
   {
-   "article": "Bruce Grobbelaar",
-   "views": 11370,
+   "article": "Gabriel Barbosa",
+   "views": 10770,
+   "from": "Doping cases in association football",
+   "about": ""
+  },
+  {
+   "article": "Football War",
+   "views": 10650,
    "from": "Association football controversies",
-   "about": "Zimbabwean footballer and manager (born 1957)"
+   "about": ""
+  },
+  {
+   "article": "AS Adema 149–0 SO l'Emyrne",
+   "views": 10620,
+   "from": "Association football controversies",
+   "about": ""
+  },
+  {
+   "article": "Paolo Rossi",
+   "views": 10620,
+   "from": "Ballon d'Or winners",
+   "about": "Italian footballer (1956–2020)"
   },
   {
    "article": "United Kingdom football sexual abuse scandal",
-   "views": 11310,
+   "views": 10170,
    "from": "Association football controversies",
    "about": ""
   },
   {
    "article": "Matthias Sammer",
-   "views": 11010,
+   "views": 10080,
    "from": "Ballon d'Or winners",
    "about": "German association football player and manager"
   },
   {
-   "article": "Ched Evans",
-   "views": 9690,
-   "from": "Association football controversies",
-   "about": "Welsh footballer (born 1988)"
-  },
-  {
    "article": "Frank de Boer",
-   "views": 9660,
+   "views": 8700,
    "from": "Doping cases in association football",
    "about": ""
   },
   {
-   "article": "Gabriel Barbosa",
-   "views": 8580,
-   "from": "Doping cases in association football",
+   "article": "Football hooliganism",
+   "views": 8550,
+   "from": "Association football riots",
    "about": ""
   },
   {
    "article": "Adrian Mutu",
-   "views": 8520,
+   "views": 8400,
    "from": "Doping cases in association football",
    "about": "Romanian footballer and manager (born 1979)"
   },
   {
-   "article": "Football hooliganism",
-   "views": 8310,
-   "from": "Association football riots",
-   "about": "Violent behaviour by football spectators"
+   "article": "Al-Saadi Gaddafi",
+   "views": 8220,
+   "from": "Doping cases in association football",
+   "about": "Libyan footballer and son of Muammar Gaddafi (born 1973)"
   },
   {
    "article": "Calciopoli",
@@ -452,10 +470,10 @@
    "about": ""
   },
   {
-   "article": "Cristiano Júnior",
-   "views": 8040,
-   "from": "Association football players who died while playing",
-   "about": "Brazilian footballer (1979-2004)"
+   "article": "European Super League",
+   "views": 8100,
+   "from": "Association football controversies",
+   "about": "Proposed annual football club competition"
   },
   {
    "article": "California Polytechnic State University football team plane crash",
