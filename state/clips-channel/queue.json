@@ -699,6 +699,20 @@
       "shortTitle": "Rena grounded and split, causing New Zealand’s worst marine oil spill",
       "article": "MV Rena",
       "categoryId": "27"
+    },
+    {
+      "id": "story-sewol-the-ferry-sewol",
+      "topic": "The ferry Sewol capsized while en route to Jeju Island in 2014, leading to the deaths of 304 passengers, mostly high‑school students.",
+      "keywords": [
+        "Sewol",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Sewol capsized on its way to Jeju, 304 dead in 2014",
+      "article": "MV Sewol",
+      "categoryId": "27"
     }
   ]
 }
