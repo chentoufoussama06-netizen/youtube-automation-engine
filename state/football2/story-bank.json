@@ -1,47 +1,47 @@
 {
- "builtAt": "2026-12-04T11:51:16.077Z",
+ "builtAt": "2026-12-18T14:26:19.511Z",
  "entries": [
   {
    "article": "Cleopatra",
-   "views": 576360,
+   "views": 578610,
    "from": "Pharaohs",
    "about": "Pharaoh of Egypt from 51 to 30 BC"
   },
   {
    "article": "Alexander the Great",
-   "views": 218250,
+   "views": 216750,
    "from": "Ancient Greek generals",
    "about": "King of Macedon from 336 to 323 BC"
   },
   {
    "article": "Augustus",
-   "views": 133080,
+   "views": 149370,
    "from": "Roman emperors",
    "about": "Roman emperor from 27 BC to AD 14"
   },
   {
    "article": "Marcus Aurelius",
-   "views": 124410,
+   "views": 122220,
    "from": "Roman emperors",
    "about": "Stoic philosopher, Roman emperor from 161 to 180"
   },
   {
    "article": "Nero",
-   "views": 107040,
+   "views": 101730,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 54 to 68"
   },
   {
-   "article": "Caligula",
-   "views": 85680,
-   "from": "Roman emperors",
-   "about": "Roman emperor from AD 37 to 41"
-  },
-  {
    "article": "Justinian I",
-   "views": 71940,
+   "views": 86340,
    "from": "Roman emperors",
    "about": "Roman emperor from 527 to 565"
+  },
+  {
+   "article": "Caligula",
+   "views": 85050,
+   "from": "Roman emperors",
+   "about": "Roman emperor from AD 37 to 41"
   },
   {
    "article": "Constantine the Great",
@@ -51,109 +51,103 @@
   },
   {
    "article": "Tiberius",
-   "views": 62100,
+   "views": 66630,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 14 to 37"
   },
   {
    "article": "Commodus",
-   "views": 58260,
+   "views": 57510,
    "from": "Roman emperors",
    "about": "Roman emperor from 177 to 192"
   },
   {
    "article": "Hadrian",
-   "views": 47550,
+   "views": 46650,
    "from": "Roman emperors",
    "about": "Roman emperor from 117 to 138"
   },
   {
    "article": "Claudius",
-   "views": 46020,
+   "views": 45750,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 41 to 54"
   },
   {
    "article": "Library of Alexandria",
-   "views": 40530,
+   "views": 40230,
    "from": "Crisis of the Third Century",
    "about": ""
   },
   {
    "article": "Trajan",
-   "views": 38160,
+   "views": 38250,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 98 to 117"
   },
   {
-   "article": "Nefertiti",
-   "views": 37710,
-   "from": "Pharaohs",
-   "about": "Wife of the Egyptian pharaoh Akhenaten"
-  },
-  {
    "article": "Caracalla",
-   "views": 37380,
+   "views": 36090,
    "from": "Roman emperors",
    "about": "Roman emperor from 198 to 217"
   },
   {
-   "article": "Hatshepsut",
-   "views": 34530,
-   "from": "Pharaohs",
-   "about": "Pharaoh of Egypt from 1479 to 1458 BC"
-  },
-  {
    "article": "Diocletian",
-   "views": 34170,
+   "views": 33960,
    "from": "Roman emperors",
    "about": "Roman emperor from 284 to 305"
   },
   {
    "article": "Septimius Severus",
-   "views": 33540,
+   "views": 33360,
    "from": "Roman emperors",
    "about": "Roman emperor from 193 to 211"
   },
   {
-   "article": "Elagabalus",
-   "views": 32580,
-   "from": "Roman emperors",
-   "about": "Roman emperor from 218 to 222"
-  },
-  {
    "article": "Vespasian",
-   "views": 30630,
+   "views": 31740,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 69 to 79"
   },
   {
-   "article": "Pharaoh",
-   "views": 30120,
-   "from": "Pharaohs",
-   "about": ""
+   "article": "Elagabalus",
+   "views": 31650,
+   "from": "Roman emperors",
+   "about": "Roman emperor from 218 to 222"
   },
   {
    "article": "Titus",
-   "views": 29460,
+   "views": 29580,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 79 to 81"
   },
   {
+   "article": "Pharaoh",
+   "views": 28500,
+   "from": "Pharaohs",
+   "about": ""
+  },
+  {
    "article": "Domitian",
-   "views": 26130,
+   "views": 28230,
    "from": "Roman emperors",
    "about": "Roman emperor from AD 81 to 96"
   },
   {
+   "article": "Battle of the Teutoburg Forest",
+   "views": 25170,
+   "from": "Battles involving ancient Rome",
+   "about": "Roman defeat by Germanic tribes in 9 AD"
+  },
+  {
    "article": "Roman emperor",
-   "views": 25110,
+   "views": 24870,
    "from": "Roman emperors",
-   "about": "Ruler of the Roman Empire"
+   "about": ""
   },
   {
    "article": "Philip II of Macedon",
-   "views": 24600,
+   "views": 24840,
    "from": "Ancient Greek generals",
    "about": ""
   },
@@ -170,10 +164,10 @@
    "about": ""
   },
   {
-   "article": "Antoninus Pius",
+   "article": "Julian (emperor)",
    "views": 22200,
    "from": "Roman emperors",
-   "about": "Roman emperor from 138 to 161"
+   "about": "Roman emperor from 361 to 363, Neoplatonic philosopher"
   },
   {
    "article": "Aurelian",
@@ -182,16 +176,10 @@
    "about": "Roman emperor from 270 to 275"
   },
   {
-   "article": "Julian (emperor)",
-   "views": 20730,
+   "article": "Antoninus Pius",
+   "views": 21660,
    "from": "Roman emperors",
-   "about": "Roman emperor from 361 to 363, Neoplatonic philosopher"
-  },
-  {
-   "article": "Constantine XI Palaiologos",
-   "views": 20040,
-   "from": "Roman emperors",
-   "about": "Last Byzantine Emperor from 1449 to 1453"
+   "about": "Roman emperor from 138 to 161"
   }
  ]
 }
