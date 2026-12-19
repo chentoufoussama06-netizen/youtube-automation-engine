@@ -1990,6 +1990,20 @@
       "shortTitle": "The Secret Behind Ancient Roman Mosaics",
       "article": "Mosaic",
       "categoryId": "27"
+    },
+    {
+      "id": "story-flamininus-in-197-bc-titus",
+      "topic": "In 197 BC Titus Quinctius Flamininus used the phalanx’s weakness to defeat Macedon at Cynoscephalae.",
+      "keywords": [
+        "Flamininus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Flamininus Beats Macedon at Cynoscephalae",
+      "article": "Battle of Cynoscephalae",
+      "categoryId": "27"
     }
   ]
 }
