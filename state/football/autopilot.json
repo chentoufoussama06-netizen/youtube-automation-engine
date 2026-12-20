@@ -1034,6 +1034,12 @@
       "id": "story-lamine-yamal-two-years-later",
       "url": "https://www.youtube.com/watch?v=pD9BynA2Wqs",
       "variant": "megastar"
+    },
+    {
+      "at": "2026-12-20T13:14:31.555Z",
+      "event": "romano",
+      "id": "story-romano-week-2026-12-20",
+      "url": "https://www.youtube.com/watch?v=EIjFDUZKN7w"
     }
   ],
   "pendingLinks": [],
@@ -1076,8 +1082,8 @@
     }
   },
   "romano": {
-    "day": "2026-12-13",
-    "id": "story-romano-week-2026-12-13",
-    "url": "https://www.youtube.com/watch?v=_IGt1MsRDc0"
+    "day": "2026-12-20",
+    "id": "story-romano-week-2026-12-20",
+    "url": "https://www.youtube.com/watch?v=EIjFDUZKN7w"
   }
 }
