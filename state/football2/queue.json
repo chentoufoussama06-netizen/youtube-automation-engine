@@ -2032,6 +2032,20 @@
       "shortTitle": "How the Greeks Mined Silver with Water Power",
       "article": "Mines of Laurion",
       "categoryId": "27"
+    },
+    {
+      "id": "story-alexander-alexander-the-gr",
+      "topic": "Alexander the Great ordered the execution of his trusted general Parmenion in 330 BC after suspecting treason.",
+      "keywords": [
+        "Alexander",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Alexander Executes Parmenion",
+      "article": "Alexander the Great",
+      "categoryId": "27"
     }
   ]
 }
