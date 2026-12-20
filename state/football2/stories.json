@@ -1315,5 +1315,24 @@
     "title": "Flamininus Beats Macedon at Cynoscephalae",
     "at": "2026-12-19T20:09:34.219Z",
     "style": "v2"
+  },
+  {
+    "id": "story-arsinoe-iv-in-41-bce-the-ro",
+    "subject": "Arsinoe IV",
+    "article": "Arsinoe IV",
+    "moment": "In 41 BCE the Roman general Mark Antony ordered the execution of Cleopatra’s sister Arsinoe IV.",
+    "title": "Arsinoe IV Executed by the Romans",
+    "at": "2026-12-20T01:42:05.230Z",
+    "style": "v2"
+  },
+  {
+    "id": "story-mines-of-laurion-from-the-5th-cen",
+    "subject": "Mines of Laurion",
+    "article": "Mines of Laurion",
+    "moment": "From the 5th century BCE the Greeks extracted silver from the Laurion mines using early hydraulic washing techniques.",
+    "title": "How the Greeks Mined Silver with Water Power",
+    "at": "2026-12-20T01:53:49.880Z",
+    "style": "v2",
+    "variant": "explainer"
   }
 ]
