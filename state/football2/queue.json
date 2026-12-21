@@ -2046,6 +2046,48 @@
       "shortTitle": "Alexander Executes Parmenion",
       "article": "Alexander the Great",
       "categoryId": "27"
+    },
+    {
+      "id": "story-brennus-gaulish-chieftai",
+      "topic": "Gaulish chieftain Brennus defeats the Romans at the Battle of the Allia in 390 BCE.",
+      "keywords": [
+        "Brennus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Brennus Beats Rome at the Allia",
+      "article": "Battle of the Allia",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-elagabalus-elagabalus-is-ki",
+      "topic": "Elagabalus is killed by Praetorian Guards during a violent coup in 222 CE.",
+      "keywords": [
+        "Elagabalus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Elagabalus Killed by the Guard in a Violent Coup",
+      "article": "Elagabalus",
+      "categoryId": "27"
+    },
+    {
+      "id": "story-nectanebo-ii-in-342-bce-egypt",
+      "topic": "In 342 BCE Egyptian pharaoh Nectanebo II fled Egypt after the Persian king Artaxerxes III captured the kingdom.",
+      "keywords": [
+        "Nectanebo II",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Nectanebo II Flees After Persia Conquers Egypt",
+      "article": "Nectanebo II",
+      "categoryId": "27"
     }
   ]
 }
