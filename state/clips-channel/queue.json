@@ -741,6 +741,20 @@
       "shortTitle": "Elingamite wrecked on New Zealand’s Three Kings in 1902",
       "article": "SS Elingamite",
       "categoryId": "27"
+    },
+    {
+      "id": "story-cap-arcona-the-german-passe",
+      "topic": "The German passenger liner, loaded with concentration‑camp prisoners, was mistakenly bombed by the RAF in 1945, killing over 4,000 people.",
+      "keywords": [
+        "Cap Arcona",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Cap Arcona bombed – over 4,000 prisoners died in 1945",
+      "article": "SS Cap Arcona",
+      "categoryId": "27"
     }
   ]
 }

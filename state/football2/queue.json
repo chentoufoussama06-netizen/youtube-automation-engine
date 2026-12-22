@@ -2116,6 +2116,20 @@
       "shortTitle": "Cyrus the Great Killed by the Massagetae",
       "article": "Cyrus the Great",
       "categoryId": "27"
+    },
+    {
+      "id": "story-seleucus-i-assassinated-by",
+      "topic": "Assassinated by Ptolemy Keraunos in 281 BCE.",
+      "keywords": [
+        "Seleucus I",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Seleucus I Assassinated by Ptolemy Keraunos",
+      "article": "Seleucus I Nicator",
+      "categoryId": "27"
     }
   ]
 }
