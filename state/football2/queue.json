@@ -2102,6 +2102,20 @@
       "shortTitle": "Why Ancient Cultists Hid Their Temples Underground",
       "article": "Mithraeum",
       "categoryId": "27"
+    },
+    {
+      "id": "story-cyrus-the-great-cyrus-the-great",
+      "topic": "Cyrus the Great was killed in battle against the Massagetae in 530 BCE.",
+      "keywords": [
+        "Cyrus the Great",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Cyrus the Great Killed by the Massagetae",
+      "article": "Cyrus the Great",
+      "categoryId": "27"
     }
   ]
 }
