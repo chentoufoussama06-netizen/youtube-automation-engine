@@ -3,11 +3,13 @@ Edge voice with word timings -> frames drawn by stories.js in headless Chromium 
 Uploads nothing. No photos and no AI images are used."""
 import asyncio, base64, json, os, subprocess, sys, urllib.parse, urllib.request, wave
 import edge_tts, numpy as np
+from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS, SR, GAP, TAIL = 30, 44100, 0.16, 0.7
 key, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True); tmp = os.path.join(out, 'tmp'); os.makedirs(tmp, exist_ok=True)
 
+pool = ThreadPoolExecutor(1)  # Playwright's sync API holds this thread's event loop, so the voice runs in another
 def ff(*a): return subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
 def pcm(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
@@ -59,7 +61,7 @@ with sync_playwright() as pw:
     page.evaluate('document.fonts.ready')
     voice, cuts, words, t = [], [], [], 0.0
     for i, line in enumerate(st['lines']):
-        mp3 = f'{tmp}/{i}.mp3'; marks = asyncio.run(say(line, st['voice'], st['rate'], mp3)); a = pcm(mp3)
+        mp3 = f'{tmp}/{i}.mp3'; marks = pool.submit(asyncio.run, say(line, st['voice'], st['rate'], mp3)).result(); a = pcm(mp3)
         a = a[:int((marks[-1][1] + marks[-1][2] + .12) * SR)]
         cuts.append(round(t, 3)); words += [{'w': w, 's': round(t + s, 3), 'g': f'{i}-{g}'} for w, s, g in groups(align(line, marks))]
         a = np.concatenate([a, np.zeros(int(GAP * SR), np.float32)]); voice.append(a); t += len(a) / SR
