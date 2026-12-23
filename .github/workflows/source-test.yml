@@ -1,0 +1,27 @@
+name: Test photo and clip sources
+# Downloads samples from free sources to see what works from GitHub. Posts nothing.
+on:
+  push:
+    branches: [source-test]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python -m pip install --quiet requests yt-dlp "numpy>=2,<3" "opencv-python-headless~=4.13.0" "onnxruntime~=1.26.0"
+          mkdir -p data/face-models; base=https://github.com/opencv/opencv_zoo/raw/main/models
+          curl -sSL -o data/face-models/face_detection_yunet_2023mar.onnx "$base/face_detection_yunet/face_detection_yunet_2023mar.onnx"
+          curl -sSL -o data/face-models/face_recognition_sface_2021dec.onnx "$base/face_recognition_sface/face_recognition_sface_2021dec.onnx"
+      - run: python -I scripts/research/probe-sources.py
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: preview, path: probe/, retention-days: 7 }
