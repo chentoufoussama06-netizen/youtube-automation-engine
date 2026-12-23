@@ -65,12 +65,18 @@ with sync_playwright() as pw:
         a = a[:int((marks[-1][1] + marks[-1][2] + .12) * SR)]
         cuts.append(round(t, 3)); words += [{'w': w, 's': round(t + s, 3), 'g': f'{i}-{g}'} for w, s, g in groups(align(line, marks))]
         a = np.concatenate([a, np.zeros(int(GAP * SR), np.float32)]); voice.append(a); t += len(a) / SR
-    end = t + TAIL; N = int(end * SR); v = np.concatenate(voice); v = np.pad(v, (0, max(0, N - len(v))))[:N]
+    end = t + st.get('tail', TAIL); N = int(end * SR); v = np.concatenate(voice); v = np.pad(v, (0, max(0, N - len(v))))[:N]
     if np.sqrt((v ** 2).mean()) < .01: raise SystemExit('the voice track is silent')
     fx = np.zeros(N, np.float32); rng = np.random.default_rng(1); n = int(.38 * SR); x = np.linspace(0, 1, n)
     noise = np.convolve(rng.normal(0, 1, n), np.ones(14) / 14, 'same')
     for c in cuts[1:]:
         s = int(max(0, c - .2) * SR); w = (noise * np.sin(np.pi * x) ** 2 * .34)[:N - s]; fx[s:s + len(w)] += w.astype(np.float32)
+    if st.get('fart'):  # drawn from noise and a buzzing tone: one on the word itself, one in the silence after the last line
+        for at, L, amp in [(next(w['s'] for w in words if 'fart' in w['w'].lower()) + .3, .4, .16), (t + .1, .95, .5)]:
+            n = int(L * SR); x = np.linspace(0, 1, n); f = 92 - 30 * x + 9 * np.sin(x * 23) + np.cumsum(rng.normal(0, .06, n))
+            ph = np.cumsum(f) / SR; tone = np.exp(-((ph % 1) * 7)) * 2 - .5; hiss = np.convolve(rng.normal(0, 1, n), np.ones(9) / 9, 'same')
+            env = np.minimum(1, x * 25) * (1 - x) ** .5 * (.7 + .3 * np.sin(x * L * 2 * np.pi * 11)); w = np.convolve((tone + hiss * .5) * env, np.ones(12) / 12, 'same')
+            s = int(at * SR); w = (w / np.abs(w).max() * amp)[:N - s]; fx[s:s + len(w)] += w.astype(np.float32)
     url = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + urllib.parse.quote(st['music']) + '.mp3'
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}); open(f'{tmp}/m.mp3', 'wb').write(urllib.request.urlopen(req, timeout=60).read())
     m = pcm(f'{tmp}/m.mp3'); m = np.tile(m, int(np.ceil(N / len(m))))[:N]; m = m / (np.sqrt((m ** 2).mean()) + 1e-6) * .028

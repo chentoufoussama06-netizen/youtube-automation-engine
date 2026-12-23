@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        story: [caligula, caesar-pirates, cleopatra, bed-car, snooze-court, wave-norway]
+        story: [elevator]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
