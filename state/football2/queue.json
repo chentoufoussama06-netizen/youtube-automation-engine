@@ -2130,6 +2130,20 @@
       "shortTitle": "Seleucus I Assassinated by Ptolemy Keraunos",
       "article": "Seleucus I Nicator",
       "categoryId": "27"
+    },
+    {
+      "id": "story-nefertiti-the-egyptian-que",
+      "topic": "The Egyptian queen Nefertiti disappears from the historical record around 1320 BCE.",
+      "keywords": [
+        "Nefertiti",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Nefertiti Vanishes from History",
+      "article": "Nefertiti",
+      "categoryId": "27"
     }
   ]
 }
