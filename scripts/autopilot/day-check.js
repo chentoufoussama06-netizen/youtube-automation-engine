@@ -36,6 +36,6 @@ for (const lane of LANES) {
   try {
     history = JSON.parse(readState(lane)).history || [];
   } catch {}
-  const posted = history.filter((h) => ['story', 'sequel', 'series'].includes(h.event) && String(h.at).startsWith(today)).length;
+  const posted = history.filter((h) => ['story', 'sequel', 'series', 'romano'].includes(h.event) && String(h.at).startsWith(today)).length;
   if (posted < quota) console.log(`${lane.name}: ${posted} of ${quota} posted`);
 }

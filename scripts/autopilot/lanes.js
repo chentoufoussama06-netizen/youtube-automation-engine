@@ -184,7 +184,11 @@ const LANES = [
     // Three from 2026-11-23: the planned series (series.js, `lane`) takes the
     // first slot, the explainer test one, an ordinary story the third. Series
     // parts brought this channel 1-4 subscribers each; it had none since 11 Nov.
-    storyShortsPerDay: 3,
+    // Paused 2026-12-23 (owner): the photo shorts fell to a median of 17 views.
+    // Two animated story shorts a day replace them once the owner has approved
+    // the test videos. A paused lane posts nothing.
+    paused: true,
+    storyShortsPerDay: 0,
     series: true,
     // The v2 look (utils/short-style-v2.js) with a warm, grained grade.
     look: 'ancient',
@@ -235,9 +239,10 @@ const LANES = [
     categoryId: '17',             // Sports
     voice: 'en-US-BrianNeural',
     captionHighlight: '&H004040FF&',   // red
-    // Three story shorts a day (two until 2026-10-30). The compilation
-    // pipeline stays for long-form and watch hours.
-    storyShortsPerDay: 3,
+    // Two story shorts a day from 2026-12-23 (owner), Sunday's Romano roundup
+    // included; back to three only if views hold. The compilation pipeline
+    // stays for long-form and watch hours.
+    storyShortsPerDay: 2,
     // The story picker also reads the last two days of football headlines
     // (Wikipedia must still document the episode), and on Sundays the week's
     // Fabrizio Romano reporting goes out as one roundup (romano-weekly.js).
