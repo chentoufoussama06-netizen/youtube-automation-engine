@@ -98,7 +98,7 @@ try:
     from difflib import SequenceMatcher
     from faster_whisper import WhisperModel
     import re
-    segs, _ = WhisperModel('small.en', device='cpu', compute_type='int8').transcribe(mp4)
+    segs, _ = WhisperModel('small.en', device='cpu', compute_type='int8').transcribe(np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', mp4, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], check=True, capture_output=True).stdout, np.float32))
     heard = ' '.join(x.text.strip() for x in segs); n_ = lambda x: re.sub(r"[^a-z0-9 ]", '', x.lower()).split()
     score = SequenceMatcher(None, n_(' '.join(st['lines'])), n_(heard)).ratio()
     open(f'{out}/heard.txt', 'w', encoding='utf-8').write(f'{score:.2f}\n{heard}\n'); print('heard', round(score, 2), heard)
