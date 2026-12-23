@@ -236,6 +236,47 @@ def analyze(paths):
     print(json.dumps(info))
 
 
+def same(plan):
+    """Which photos are one picture twice: a crop, a second scan, another
+    grade. SIFT points that line up under a single scale and shift (never a
+    tilt), over a good part of the smaller picture. Prints {"dupes": {later: earlier}};
+    a frame of the same match a second later has moved players and does not line up.
+    """
+    sift = cv2.SIFT_create(1200)
+    feats = []
+    for p in plan['photos']:
+        img = cv2.imread(p, cv2.IMREAD_GRAYSCALE)
+        if img is None:
+            continue
+        s = 700 / max(img.shape)
+        img = cv2.equalizeHist(cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA))
+        kp, d = sift.detectAndCompute(img, None)
+        feats.append((p, np.float32([k.pt for k in kp]), d, img.shape))
+    dupes, scores = {}, {}
+    for j in range(1, len(feats)):
+        for i in range(j):
+            (pa, ka, da, sa), (pb, kb, db, sb) = feats[i], feats[j]
+            if pa in dupes or da is None or db is None or min(len(ka), len(kb)) < 12:
+                continue
+            good = [m[0] for m in cv2.BFMatcher().knnMatch(db, da, k=2) if len(m) == 2 and m[0].distance < 0.75 * m[1].distance]
+            if len(good) < 12:
+                continue
+            b, a = kb[[g.queryIdx for g in good]], ka[[g.trainIdx for g in good]]
+            m, ok = cv2.estimateAffinePartial2D(b, a, method=cv2.RANSAC, ransacReprojThreshold=5)
+            if m is None:
+                continue
+            n = int(ok.sum())
+            ok = ok.ravel() == 1
+            scale, tilt = float(np.hypot(m[0, 0], m[1, 0])), abs(float(np.arctan2(m[1, 0], m[0, 0])))
+            # the matching points must cover the picture, not one logo or board
+            cover = max(np.prod(np.ptp(pts[ok], axis=0)) / (sh[0] * sh[1]) for pts, sh in ((b, sb), (a, sa)))
+            scores[f'{pb}|{pa}'] = [n, round(n / len(good), 2), round(float(cover), 2)]
+            if n >= 25 and n / len(good) >= 0.5 and cover >= 0.35 and 0.3 < scale < 3.3 and tilt < 0.12:
+                dupes[pb] = pa
+                break
+    print(json.dumps({'dupes': dupes, 'scores': scores}))
+
+
 def verify(plan):
     """Is this really the person? For each photo, how closely any face in it
     matches the reference (plan: {"refs": [...], "photos": [...]}).
@@ -715,4 +756,4 @@ if __name__ == '__main__':
     else:
         with open(sys.argv[2], encoding='utf-8') as fh:
             plan = json.load(fh)
-        {'render': render, 'audio': audio, 'verify': verify}[mode](plan)
+        {'render': render, 'audio': audio, 'verify': verify, 'same': same}[mode](plan)

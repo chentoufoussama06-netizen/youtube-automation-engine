@@ -46,6 +46,32 @@ function verifyPerson({ refs = [], photos }) {
   }
 }
 
+/**
+ * `photos` ({ path }) without the ones that are an earlier picture again: a
+ * crop, a second scan. Sultana (23 Dec 2026 preview) had four photos for 32
+ * seconds, three of them the same one. Order is kept. If the comparison cannot
+ * run, all stay: a repeat is dull, not wrong.
+ */
+function distinctPhotos(photos, logger = console) {
+  if (photos.length < 2) return photos;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'same-'));
+  try {
+    const plan = path.join(dir, 'plan.json');
+    fs.writeFileSync(plan, JSON.stringify({ photos: photos.map((p) => p.path) }));
+    const res = spawnSync(process.env.PYTHON_BIN || 'python', ['-P', COMPOSE, 'same', plan], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    if (res.status !== 0) throw new Error(String(res.stderr || res.error?.message || '').slice(-160));
+    const { dupes } = JSON.parse(res.stdout);
+    const names = Object.keys(dupes).map((p) => path.basename(p).slice(0, 50));
+    if (names.length) logger.info?.(`photos: ${names.length} the same as another, left out: ${names.join(' | ')}`);
+    return photos.filter((p) => !dupes[p.path]);
+  } catch (e) {
+    logger.warn?.(`photos: not compared with each other (${String(e.message).slice(0, 120)})`);
+    return photos;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function vetPrompt({ football, story, year, items }) {
   const old = !football && (!year || year < 1880);
   return `You check the photos chosen for a YouTube Short BEFORE it is made.
@@ -144,4 +170,4 @@ function nameMismatches(shots, words, people) {
   return out;
 }
 
-module.exports = { verifyPerson, vetPhotos, vetPrompt, nameMismatches, CheckDown, bare };
+module.exports = { distinctPhotos, verifyPerson, vetPhotos, vetPrompt, nameMismatches, CheckDown, bare };

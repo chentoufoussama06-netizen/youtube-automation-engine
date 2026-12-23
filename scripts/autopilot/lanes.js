@@ -337,6 +337,10 @@ const LANES = [
     // One a day, for certain (the owner, 23 Dec 2026): this many finished,
     // checked shorts are kept for a day that finds no story (reserve.js).
     reserve: 3,
+    minPhotos: 4,                 // different ones: three left the same ship on a loop
+    // Both 23 Dec 2026 tests had their stock clips turned down (random waves, a
+    // sunken aeroplane, a diver in a cave): only pictures of the story itself.
+    stockClips: false,
     longform: false,
     look: 'ancient',              // warm archive grade, gold box
     theme: 'sea',                 // storm and underwater clips, dark music

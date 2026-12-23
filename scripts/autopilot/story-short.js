@@ -39,7 +39,7 @@ const { LANES } = require('./lanes');
 const { footballNews } = require('../../utils/news-feed');
 const { renderStoryV2 } = require('../../utils/short-style-v2');
 const { reviewShort } = require('../../utils/video-review');
-const { verifyPerson, vetPhotos, nameMismatches, CheckDown, bare } = require('../../utils/photo-check');
+const { distinctPhotos, verifyPerson, vetPhotos, nameMismatches, CheckDown, bare } = require('../../utils/photo-check');
 const failures = require('./story-failures');
 const { findFootage } = require('../../utils/archive-footage');
 const { tightenNarration } = require('../../utils/tighten-narration');
@@ -478,7 +478,7 @@ function unsourcedNumbers(text, brief) {
  * Returns the sentences the source does not support.
  */
 async function unsupportedSentences(ai, text, brief) {
-  const sentences = text.match(/[^.!?]+[.!?]+["'”’]?/g) || [text];
+  const sentences = text.match(SENTENCE) || [text];
   const numbered = sentences.map((s, i) => `${i + 1}. ${s.trim()}`).join('\n');
   const prompt = `You are a strict fact-checker. SOURCE:
 """
@@ -526,6 +526,23 @@ function writerAI() {
  * 2022 Part 1 opened on a 14-word summary that gave the comeback away.
  */
 const HYPE = /\b(breathtaking|stunning|incredible|legendary|epic|unbelievable|iconic|remarkable|historic|orchestrated|extraordinary|astonishing)\b/i;
+// A dot between digits ("3.5 million") does not end a sentence.
+const SENTENCE = /(?:[^.!?]|\.(?=\d))+[.!?]+["'”’]?/g;
+/**
+ * Dots that end no sentence, written away before anything splits the text on
+ * them: "At 2 a.m. on April 27" lost its "m." as an unsupported sentence and was
+ * read out as "2 a." (Gary Speed and Eastland went out that way, and the 23 Dec
+ * 2026 Sultana preview).
+ */
+const spokenDots = (text) => String(text)
+  .replace(/\b([aApP])\.\s?[mM]\.(?=["'”’)]*\s+\p{Lu}|\s*$)/gu, (_, x) => `${x.toUpperCase()}M.`)
+  .replace(/\b([ap])\.\s?m\b\.?/gi, (_, x) => `${x.toUpperCase()}M`)
+  .replace(/\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|Lt|Col|Capt|Gen|Sgt|Prof|vs)\.(?=\s+\p{Lu})/gu, '$1')
+  .replace(/\b(No|vs|c)\.(?=\s+\d)/g, '$1')
+  .replace(/\b(?:\p{Lu}\.){2,}(?=["'”’)]*\s+(?:The|It|He|She|They|But|And|Then|In|On|At|His|Her|Their|A|An|By|When|After|No|Only|This|That)\b|\s*$)/gu, (x) => `${x.replace(/\./g, '')}.`)
+  .replace(/\b(?:\p{Lu}\.){2,}/gu, (x) => x.replace(/\./g, ''))
+  // an initial ("Roy J. Plunkett"), not "World War I. The ..."
+  .replace(/\b(?![IVX])(\p{Lu})\.(?=\s+\p{Lu}\p{Ll})/gu, '$1');
 function hookProblem(text) {
   const first = (String(text).match(/^[^.!?]+[.!?]/) || [String(text)])[0].trim();
   const n = first.split(/\s+/).filter(Boolean).length;
@@ -593,7 +610,7 @@ const PROVEN_HOOKS = [
  * fact-check; otherwise the narration is returned as it was.
  */
 async function sharpenHook(ai, text, story, brief, WORDS) {
-  const sentences = text.match(/[^.!?]+[.!?]+["'”’]?/g) || [text];
+  const sentences = text.match(SENTENCE) || [text];
   if (sentences.length < 3) return text;
   const first = sentences[0].trim();
   const rest = sentences.slice(1).join(' ').replace(/\s+/g, ' ').trim();
@@ -623,7 +640,7 @@ these shapes (they held viewers best on this channel), filled with THIS story's 
 Not career trivia (caps, clubs, awards) unless it IS the twist. No hype adjectives, no
 opening on a date, no question, nothing the SOURCE does not say.
 Return ONLY JSON: {"hooks": ["...", "..."]}`, { temperature: 0.9, maxTokens: 900 }));
-    const cands = [first, ...(gen.hooks || []).map((h) => String(h).replace(/\s+/g, ' ').trim())
+    const cands = [first, ...(gen.hooks || []).map((h) => spokenDots(h).replace(/\s+/g, ' ').trim())
       .filter((h) => h && words(h) <= 12 && !hookProblem(h) && fold(h) !== fold(first))].slice(0, 7);
     logger.info(`hook contest: ${cands.length - 1} challenger(s) for "${first}"`);
     if (cands.length < 2) return text;
@@ -737,13 +754,13 @@ place (an Enke draft named both). ${WORDS.min}-${WORDS.max} words. Return only t
     feedback = '';
     // Non-breaking and figure hyphens (U+2010-2012) come back from the model in
     // "Paris Saint‑Germain" and do not survive every font or the TTS.
-    const text = String(raw).replace(/^#+.*$/gm, '').replace(/\*\*/g, '').replace(/[‐-‒]/g, '-').replace(/\s+/g, ' ').trim();
+    const text = spokenDots(raw).replace(/^#+.*$/gm, '').replace(/\*\*/g, '').replace(/[‐-‒]/g, '-').replace(/\s+/g, ' ').trim();
     // The model keeps reaching for a match minute or a cap count the article
     // never states. Rather than lose the story, cut exactly the sentences that
     // carry an unsourced figure; the rest is verified prose.
     const bad = unsourcedNumbers(text, brief.text);
     const kept = bad.length
-      ? (text.match(/[^.!?]+[.!?]+["'”’]?/g) || [text]).filter((s) => unsourcedNumbers(s, brief.text).length === 0).join(' ').replace(/\s+/g, ' ').trim()
+      ? (text.match(SENTENCE) || [text]).filter((s) => unsourcedNumbers(s, brief.text).length === 0).join(' ').replace(/\s+/g, ' ').trim()
       : text;
     if (bad.length) logger.info(`dropped sentences with unsourced figures (${bad.join(', ')})`);
     // A weak opener goes back before the fact-check spends a call on it; the
@@ -764,7 +781,7 @@ place (an Enke draft named both). ${WORDS.min}-${WORDS.max} words. Return only t
       logger.warn(`draft ${attempt}: fact-check unavailable; not shipping unverified narration`);
       continue;
     }
-    const sentences = kept.match(/[^.!?]+[.!?]+["'”’]?/g) || [kept];
+    const sentences = kept.match(SENTENCE) || [kept];
     const checked = sentences.filter((_, i) => !flagged.has(i)).join(' ').replace(/\s+/g, ' ').trim();
     if (flagged.size) logger.info(`fact-check cut ${flagged.size} sentence(s): ${[...flagged].map((i) => `"${sentences[i].trim().slice(0, 60)}"`).join(' | ')}`);
     // A bare cut can strand the next sentence: an Alexander draft lost "Darius
@@ -772,7 +789,7 @@ place (an Enke draft named both). ${WORDS.min}-${WORDS.max} words. Return only t
     // one chance to retell it without the flagged claims; the retelling only
     // ships if it comes back from the checker clean.
     if (flagged.size) {
-      const fixed = String(await writer.generateText(`${base}\n\nHere is a draft:\n"""\n${kept}\n"""\n`
+      const fixed = spokenDots(await writer.generateText(`${base}\n\nHere is a draft:\n"""\n${kept}\n"""\n`
         + `A fact-checker could not find these claims in the SOURCE; leave them out:\n`
         + `${[...flagged].map((i) => `- ${sentences[i].trim()}`).join('\n')}\n`
         + 'Rewrite the whole narration so it still flows without them.', { maxTokens: 1400, temperature: 0.4 }).catch(() => ''))
@@ -1004,7 +1021,7 @@ even by surname or nickname: say who they are to the story instead ("a teammate"
 president", "his killer"). Change nothing else: same facts, same order, same first sentence unless
 it names one of them, about the same length. Add no fact. Return only the narration.`;
   for (let i = 0; i < 2; i++) {
-    const next = String(await writer.generateText(prompt, { maxTokens: 1400, temperature: 0.3 }).catch(() => ''))
+    const next = spokenDots(await writer.generateText(prompt, { maxTokens: 1400, temperature: 0.3 }).catch(() => ''))
       .replace(/^#+.*$/gm, '').replace(/\*\*/g, '').replace(/[‐-‒]/g, '-').replace(/\s+/g, ' ').trim();
     const said = tokens(next);
     const n = words(next);
@@ -1298,8 +1315,8 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
           { name: subject, kind, team, ref: pool.ref && path1.get(pool.ref.title), photos: wanted.filter((p) => inPool.has(p.title)) },
           { name: subject, kind: 'event', shows: `the episode itself (${story.moment})`, photos: wanted.filter((p) => !inPool.has(p.title)) }
         ] }).catch(async (e) => { await dropDir(); throw e; });
-        saved = wanted.filter((p) => passed.has(p.path)).slice(0, 12);
-        if (saved.length < minPhotos) { await dropDir(); await giveUp(`only ${saved.length} photo(s) passed the check`); continue; }
+        saved = distinctPhotos(wanted.filter((p) => passed.has(p.path)), logger).slice(0, 12);
+        if (saved.length < minPhotos) { await dropDir(); await giveUp(`only ${saved.length} different photo(s) passed the check`); continue; }
       }
 
       // Before the script: its opening has to keep what the title promises.
@@ -1387,6 +1404,7 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       ]);
 
       const opts = { style: chooseStyle(lane, done), title, tag: sequel ? `Part ${sequel.part}` : null, chapters,
+        stockClips: lane.stockClips !== false,
         // the first thing on screen is who or what the story is about
         opener: own.length ? own : mine,
         // fans of the story's own team, never random people (the first team the narration names)
@@ -1908,4 +1926,4 @@ if (require.main === module) {
     .catch((e) => { logger.error(`story-short failed: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { isNamed, titleFits, fitTitle, isTrivia, makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };
+module.exports = { spokenDots, SENTENCE, isNamed, titleFits, fitTitle, isTrivia, makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };

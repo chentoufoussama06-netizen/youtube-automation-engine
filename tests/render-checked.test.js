@@ -14,7 +14,7 @@ Module._load = function load(request, parent, ...rest) {
   }
   return real.call(this, request, parent, ...rest);
 };
-const { renderChecked, isNamed, hookProblem, titleFits, fitTitle, isTrivia } = require('../scripts/autopilot/story-short');
+const { renderChecked, spokenDots, SENTENCE, isNamed, hookProblem, titleFits, fitTitle, isTrivia } = require('../scripts/autopilot/story-short');
 Module._load = real;
 
 const lane = { name: 'Test', dataRoot: `data/test-${process.pid}`, categoryId: '17', voice: 'x' };
@@ -67,4 +67,14 @@ test('a role is not a name, a year is not a hook', () => {
   assert.ok(isNamed(text, 'mucapor') || isNamed(text, 'mucapors'));
   assert.ok(hookProblem('275. That is when Emperor Aurelian was murdered by his own men.'));
   assert.strictEqual(hookProblem('844. That is how many people died beside the dock.'), null);
+});
+
+test('a.m., initials and decimals do not end a sentence', () => {
+  const split = (t) => spokenDots(t).match(SENTENCE).map((x) => x.trim());
+  assert.deepStrictEqual(split('At 2 a.m. on April 27, 1865, three boilers burst. It was over.'), ['At 2 AM on April 27, 1865, three boilers burst.', 'It was over.']);
+  assert.deepStrictEqual(split('It sank at 7 p.m. Nobody came.'), ['It sank at 7 PM.', 'Nobody came.']);
+  assert.deepStrictEqual(split('The U.S. Navy lost Dr. Roy J. Plunkett and 3.5 million dollars.'), ['The US Navy lost Dr Roy J Plunkett and 3.5 million dollars.']);
+  assert.deepStrictEqual(split('He never left the U.S. The ship did.'), ['He never left the US.', 'The ship did.']);
+  assert.deepStrictEqual(split('She fought in World War I. The end came at No. 5 dock.'), ['She fought in World War I.', 'The end came at No 5 dock.']);
+  assert.deepStrictEqual(split('Seventeen minutes. That is all.'), ['Seventeen minutes.', 'That is all.']);
 });
