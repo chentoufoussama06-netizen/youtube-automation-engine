@@ -51,6 +51,19 @@ test('the subject opens the short, whoever is named first', () => {
   assert.strictEqual(at({ openOn: ['bale'] }), 'bale');
 });
 
+test('gaps between names use the subject too; a low headline clears a high face', () => {
+  const words = speak('Zlatan was there and then a very long quiet stretch of the story went on and on without any name at all until the end came.');
+  const meta = { w: 2000, h: 2000, faces: [[900, 700, 300, 300]], sharp: 300, fg: null };
+  const ranked = v2.rankPhotos({ stadium: meta, z1: meta, z2: meta, z3: meta });
+  const mine = ['z1', 'z2', 'z3'];
+  const shots = v2.planShots(words, 9, ranked, v2.resolveChapters(words, [{ names: ['zlatan'], photos: mine }]), new Set(mine), { openOn: mine });
+  assert.ok(shots.filter((s) => s.start > 6).every((s) => mine.includes(s.image) || shots.filter((x) => x.image === 'stadium').length === 1), JSON.stringify(shots.map((s) => [s.start, s.image])));
+  assert.ok(new Set(shots.map((s) => s.image)).size >= Math.min(4, shots.length));
+  const ass = (hookLow) => v2.buildAss({ words, title: 'A Title For This', accent: '&H00FFFFFF&', look: 'football', hookEnd: 2, stats: [], hookLow });
+  assert.match(ass(false), /pos\(540,250\)/);
+  assert.match(ass(true), /pos\(540,1340\)/);
+});
+
 test('every shot is looked at, also when its photo comes back', () => {
   const plan = review.framesPlan([shot('z', 0, 2), shot('b', 2, 4), shot('z', 4, 6)], speak('a b c d e f g h i j k l m n o p'));
   assert.strictEqual(plan.length, 3);

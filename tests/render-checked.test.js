@@ -14,7 +14,7 @@ Module._load = function load(request, parent, ...rest) {
   }
   return real.call(this, request, parent, ...rest);
 };
-const { renderChecked, spokenDots, SENTENCE, isNamed, hookProblem, titleFits, fitTitle, isTrivia } = require('../scripts/autopilot/story-short');
+const { renderChecked, saysSubject, spokenDots, SENTENCE, isNamed, hookProblem, titleFits, fitTitle, isTrivia } = require('../scripts/autopilot/story-short');
 Module._load = real;
 
 const lane = { name: 'Test', dataRoot: `data/test-${process.pid}`, categoryId: '17', voice: 'x' };
@@ -77,4 +77,13 @@ test('a.m., initials and decimals do not end a sentence', () => {
   assert.deepStrictEqual(split('He never left the U.S. The ship did.'), ['He never left the US.', 'The ship did.']);
   assert.deepStrictEqual(split('She fought in World War I. The end came at No. 5 dock.'), ['She fought in World War I.', 'The end came at No 5 dock.']);
   assert.deepStrictEqual(split('Seventeen minutes. That is all.'), ['Seventeen minutes.', 'That is all.']);
+});
+
+test('a goal count is trivia, a goal in a story is not; the subject is named', () => {
+  assert.ok(isTrivia({ title: 'Zlatan Ibrahimović nets 155th & 156th in final PSG match' }));
+  assert.ok(isTrivia({ title: 'Mohamed Salah Breaks the Premier League Goal Record' }));
+  assert.ok(!isTrivia({ title: 'Zinedine Zidane Sent Off in the 110th Minute of the Final' }));
+  assert.ok(!isTrivia({ title: 'Sergio Agüero scored in the 94th minute to win the title' }));
+  assert.ok(!saysSubject('A French football star took action.', 'Kylian Mbappé'));
+  assert.ok(saysSubject('Then Mbappé’s money arrived.', 'Kylian Mbappé'));
 });

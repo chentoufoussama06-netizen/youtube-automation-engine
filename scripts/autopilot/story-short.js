@@ -195,6 +195,7 @@ const SEXUAL_CASE = /\b(rape[ds]?|raping|rapist|sexual(ly)? (assault\w*|abuse\w*
 // What the bank picks for the ordinary dark format. A format test (lanes.js
 // `test.story.bank`) passes its own: which lines, from which year on, which pick.
 const DARK_PICK = 'the most gripping short: a death, a crime, a scandal, a ban, a disaster, a collapse, a betrayal. '
+  + 'Take the shocking moment itself, not its aftermath, paperwork or anniversaries. '
   + 'Answer line 0 for a subject with no gripping sentence (routine career facts, results, transfers).';
 const DARK_TITLE = '40 to 60 characters, opening on the name people know, then the shocking fact itself stated plainly, no question, no emoji.';
 
@@ -237,7 +238,12 @@ Return ONLY JSON: {"titles": ["...", "..."]}`, { maxTokens: 1500, temperature: 0
  */
 const TRIVIA = /\b(dedicat\w*|tributes?|scar(f|ves)|tattoos?|statue|nickname\w*|shirt number|squad number|haircut|hairstyle|autograph|favou?rite)\b/i;
 const GRAVE = /\b(died|dies|dead|death|killed|murder\w*|cancer|funeral|coma|collapsed|banned|arrest\w*|prison|jailed|attack\w*)\b/i;
-const isTrivia = (s) => { const t = `${s.title || ''} ${s.moment || ''}`; return TRIVIA.test(t) && !GRAVE.test(t); };
+// Nor is a count: "Zlatan Ibrahimović nets 155th & 156th in final PSG match" (23 Dec 2026).
+const COUNT = /\b\d+(st|nd|rd|th)\b[^.]{0,30}\b(goals?|caps?|appearances?|assists?)\b|\b(nets?|netted|scor(es|ed)|goals?|caps?)\b[^.]{0,20}\b\d+(st|nd|rd|th)\b(?! minute)|\b(goal|scoring|appearance) record\b/i;
+const isTrivia = (s) => {
+  const t = `${s.title || ''} ${s.moment || ''}`;
+  return (TRIVIA.test(t) || COUNT.test(String(s.title || ''))) && !GRAVE.test(t);
+};
 
 /**
  * This channel's own results for the pickers: its public story shorts 2 to 21
@@ -988,6 +994,10 @@ async function passedPhotos({ lane, story, year, groups }) {
       // car, the house) may belong to them; a face that is not theirs may not.
       photos = photos.filter((p) => v.same.has(p.path) || (!football && (!v.ok || !v.result[p.path]?.faces)));
       const cut = g.photos.filter((p) => !photos.includes(p));
+      // Alone in the picture first; with eight of those, none with a stranger or
+      // an opponent as large as they are (a fan's selfie, 23 Dec 2026 preview).
+      const alone = photos.filter((p) => (v.result[p.path]?.beside || 0) <= 0.6);
+      photos = alone.length >= 8 ? alone : [...alone, ...photos.filter((p) => !alone.includes(p))];
       logger.info(`face check: ${g.name}: ${photos.length}/${g.photos.length} confirmed (${v.how})${cut.length ? `; out: ${cut.slice(0, 4).map((p) => p.title.slice(0, 50)).join(' | ')}` : ''}`);
     }
     for (const p of photos.slice(0, 18)) if (!items.has(p.path)) items.set(p.path, { ...p, shows: g.shows || g.name, team: g.team || null });
@@ -1010,7 +1020,8 @@ const tokens = (text) => new Set(String(text).split(/\s+/).map(bare).filter(Bool
  * somebody else's face is what viewers called fake. They become who they are
  * ("a teammate"), and the result is fact-checked again. Null when it cannot be done.
  */
-async function withoutNames(ai, writer, text, people, story, brief, WORDS) {
+const saysSubject = (text, subject) => { const said = tokens(text); return titleKeys(subject, 'person').map(bare).some((w) => w.length >= 3 && said.has(w)); };
+async function withoutNames(ai, writer, text, people, story, brief, WORDS, subject = '') {
   const names = people.map((p) => p.article.replace(/\([^)]*\)/g, '').trim());
   const prompt = `Narration of a YouTube Short:
 """
@@ -1019,13 +1030,16 @@ ${text}
 There is no picture of: ${names.join(', ')}. Rewrite the narration so none of them is named, not
 even by surname or nickname: say who they are to the story instead ("a teammate", "the club's
 president", "his killer"). Change nothing else: same facts, same order, same first sentence unless
-it names one of them, about the same length. Add no fact. Return only the narration.`;
+it names one of them, about the same length.${subject ? ` Keep naming ${subject} by name, exactly where the narration does.` : ''} Add no fact. Return only the narration.`;
   for (let i = 0; i < 2; i++) {
     const next = spokenDots(await writer.generateText(prompt, { maxTokens: 1400, temperature: 0.3 }).catch(() => ''))
       .replace(/^#+.*$/gm, '').replace(/\*\*/g, '').replace(/[‐-‒]/g, '-').replace(/\s+/g, ' ').trim();
     const said = tokens(next);
     const n = words(next);
     if (!next || people.some((p) => p.says.some((w) => said.has(w)))) continue;
+    // "a French football star" for Mbappe (23 Dec 2026 preview): the subject keeps the name
+    if (subject && !saysSubject(next, subject)) continue;
+    if (promiseProblem(next, story.title, brief.text) && !promiseProblem(text, story.title, brief.text)) continue;
     if (n < WORDS.min * 0.85 || n > WORDS.max * 1.1 || unsourcedNumbers(next, brief.text).length || hookProblem(next)) continue;
     const flagged = await unsupportedSentences(ai, next, { ...brief, text: `${text}\n\n${brief.text}` });
     if (flagged && !flagged.size) return next;
@@ -1372,16 +1386,20 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
         const who = faceless.map((x) => x.article).join(', ');
         const inTitle = tokens(title);
         const redone = faceless.some((x) => x.says.some((w) => inTitle.has(w))) ? null
-          : await withoutNames(ai, writer, text, faceless, story, brief, lane.story?.words || DEFAULT_WORDS);
+          : await withoutNames(ai, writer, text, faceless, story, brief, lane.story?.words || DEFAULT_WORDS, subject);
         if (!redone) { await dropDir(); await giveUp(`no photo of ${who}, who the story names`); continue; }
         logger.info(`${subject}: no photo of ${who}, so the narration no longer names them`);
         text = redone;
       }
 
+      if (kind === 'person' && !saysSubject(text, subject)) { await dropDir(); await giveUp(`the narration never names ${subject}`); continue; }
+
       saved = [...new Map([...saved, ...beats.flatMap((b) => b.files)].map((p) => [p.path, p])).values()];
       const mine = subjectPaths();
       const subjectKeys = titleKeys(subject, 'person');
-      const own = saved.filter((p) => mine.includes(p.path) && hasAll(p.title, subjectKeys)).map((p) => p.path);
+      // Only file names can tell whose picture it is without faces; with the face
+      // check done, every one of them is the subject (Zlatan had ten, two were shown).
+      const own = kind === 'person' && hasFaces(lane, year) ? mine : saved.filter((p) => mine.includes(p.path) && hasAll(p.title, subjectKeys)).map((p) => p.path);
       const nowSaid = tokens(text);
       const surname = bare(subjectKey(subject).split(/\s+/).pop());
       // the surname; whichever other part of the name is said when that one is not
@@ -1926,4 +1944,4 @@ if (require.main === module) {
     .catch((e) => { logger.error(`story-short failed: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { spokenDots, SENTENCE, isNamed, titleFits, fitTitle, isTrivia, makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };
+module.exports = { saysSubject, spokenDots, SENTENCE, isNamed, titleFits, fitTitle, isTrivia, makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };

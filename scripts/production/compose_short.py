@@ -304,10 +304,11 @@ def verify(plan):
         det.setInputSize((small.shape[1], small.shape[0]))
         _, rows = det.detect(small)
         rows = sorted((r for r in (rows if rows is not None else []) if r[2] >= 40), key=lambda r: -r[2] * r[3])
-        return [rec.feature(rec.alignCrop(small, r)).copy() for r in rows]
+        return [(rec.feature(rec.alignCrop(small, r)).copy(), float(r[2] * r[3])) for r in rows]
 
     same = lambda a, b: float(rec.match(a, b, cv2.FaceRecognizerSF_FR_COSINE))
-    found = {p: faces_of(p) for p in dict.fromkeys(plan['refs'] + plan['photos'])}
+    faces = {p: faces_of(p) for p in dict.fromkeys(plan['refs'] + plan['photos'])}
+    found = {p: [f for f, _ in fs] for p, fs in faces.items()}
     # The main picture is of the person: its biggest face.
     ref, how = next(((found[p][0], 'main picture') for p in plan['refs'] if found[p]), (None, None))
     if ref is None:
@@ -322,7 +323,13 @@ def verify(plan):
     out = {}
     for p in plan['photos']:
         score = max((same(ref, f) for f in found[p]), default=0.0) if ref is not None else 0.0
-        out[p] = {'faces': len(found[p]), 'score': round(score, 3), 'same': score >= SAME_PERSON}
+        # In a fan's selfie the fan is what a viewer sees (Mbappe, 23 Dec 2026
+        # preview): somebody else's clearly bigger face is somebody else's photo.
+        mine = max((a for f, a in faces[p] if ref is not None and same(ref, f) >= SAME_PERSON), default=0.0)
+        other = max((a for f, a in faces[p] if ref is None or same(ref, f) < SAME_PERSON), default=0.0)
+        # `beside`: how big the biggest other face is next to theirs
+        beside = round(other / mine, 2) if mine else 0.0
+        out[p] = {'faces': len(found[p]), 'score': round(score, 3), 'same': score >= SAME_PERSON and beside <= 1.4, 'beside': beside}
     print(json.dumps({'ok': ref is not None, 'how': how or 'no reference face', 'photos': out}))
 
 

@@ -163,7 +163,9 @@ function planShots(words, duration, ranked, chapters = [], claimed = null, { hoo
   const isClaimed = (p) => (claimed ? claimed.has(p) : chapters.some((c) => c.photos?.includes(p)));
   let intro = null;
   if (chapters.length || claimed?.size) {
-    const free = ranked.map((r) => r.path).filter((p) => !isClaimed(p));
+    // The story's own subject (`openOn`) fills the gaps too: Halifax had twelve
+    // photos and looped the four that no name had claimed (23 Dec 2026).
+    const free = ranked.map((r) => r.path).filter((p) => !isClaimed(p) || openOn.includes(p));
     intro = { photos: free.length ? free : (chapters.find((c) => c.photos?.length)?.photos || ranked.map((r) => r.path)) };
   }
   const uses = new Map();
@@ -370,7 +372,7 @@ function twoLines(title) {
   return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
 }
 
-function buildAss({ words, title, accent, look, hookEnd, stats, tag, label = null, next = null }) {
+function buildAss({ words, title, accent, look, hookEnd, stats, tag, label = null, next = null, hookLow = false }) {
   const L = LOOKS[look] || LOOKS.football;
   const header = [
     '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1080', 'PlayResY: 1920', 'WrapStyle: 2', 'ScaledBorderAndShadow: yes', '',
@@ -393,7 +395,7 @@ function buildAss({ words, title, accent, look, hookEnd, stats, tag, label = nul
   const hook = twoLines(title);
   const hookSize = fitSize(hook.reduce((a, b) => (textWidth(a, 100) >= textWidth(b, 100) ? a : b)), 116, 900);
   ev.push(`Dialogue: 3,${assTime(0)},${assTime(hookEnd)},Hook,,0,0,0,,`
-    + `{\\pos(540,250)\\fs${hookSize}\\fscx125\\fscy125\\t(0,180,\\fscx100\\fscy100)\\fad(0,180)}${hook.join('\\N')}`);
+    + `{\\pos(540,${hookLow ? 1340 : 250})\\fs${hookSize}\\fscx125\\fscy125\\t(0,180,\\fscx100\\fscy100)\\fad(0,180)}${hook.join('\\N')}`);
   if (tag) ev.push(`Dialogue: 2,${assTime(hookEnd)},${assTime(words.at(-1).end + 0.4)},Tag,,0,0,0,,{\\pos(540,230)\\fad(200,0)}${assText(tag).toUpperCase()}`);
   // What match or season this is, under the tag ("REAL MADRID V PSG · 2022").
   if (label) {
@@ -570,6 +572,10 @@ async function renderStoryV2({ words, audioPath, photos, title, look = 'football
   });
   shots = await addClips(shots, words,
     { look: theme, chapters: resolved, hookEnd, workDir, seed: path.basename(outputPath), logger, extraThemes: clipThemes, stock: stockClips });
+  // A face near the top edge would sit under the headline (Mbappe's eyes, all of
+  // Zlatan's face, 23 Dec 2026): the headline then goes below the captions.
+  const front = ranked.find((r) => r.path === shots[0]?.image);
+  const hookLow = Boolean(front && !front.card && front.face && faceTopInFrame(front) < 0.24);
   const stats = statCards(words, hookEnd);
   const zooms = punchIns(words, shots, stats, { duration, hookEnd });
   if (zooms.length) logger.info?.(`v2: punch-ins on ${zooms.map((z) => `"${z.why}" ${z.t.toFixed(1)}s`).join(', ')}`);
@@ -598,7 +604,7 @@ async function renderStoryV2({ words, audioPath, photos, title, look = 'football
   const planPath = path.join(workDir, 'plan.json');
   await fsp.writeFile(planPath, JSON.stringify(plan, null, 2));
   const assPath = path.join(workDir, 'captions.ass');
-  await fsp.writeFile(assPath, buildAss({ words, title, accent, look, hookEnd, stats, tag, label, next: nextCard }));
+  await fsp.writeFile(assPath, buildAss({ words, title, accent, look, hookEnd, stats, tag, label, next: nextCard, hookLow }));
 
   logger.info?.(`v2: ${shots.length} shots (${shots.filter((s) => s.video).length} moving) from ${ranked.length} photos, ${stats.length} number card(s), ${duration.toFixed(1)}s`);
   python(['render', planPath]);
