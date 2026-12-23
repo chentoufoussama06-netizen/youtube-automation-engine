@@ -93,3 +93,13 @@ json.dump({'story': key, 'channel': st['channel'], 'title': st['title'], 'second
     'credit': f'Music: "{st["music"]}" by Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/'},
     open(f'{out}/{key}.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 subprocess.run(['rm', '-rf', tmp]); print(key, round(end, 1), 's')
+# What the voice really says, heard back by a local speech model, so a dropped or misread line shows up.
+try:
+    from difflib import SequenceMatcher
+    from faster_whisper import WhisperModel
+    import re
+    segs, _ = WhisperModel('small.en', device='cpu', compute_type='int8').transcribe(mp4)
+    heard = ' '.join(x.text.strip() for x in segs); n_ = lambda x: re.sub(r"[^a-z0-9 ]", '', x.lower()).split()
+    score = SequenceMatcher(None, n_(' '.join(st['lines'])), n_(heard)).ratio()
+    open(f'{out}/heard.txt', 'w', encoding='utf-8').write(f'{score:.2f}\n{heard}\n'); print('heard', round(score, 2), heard)
+except Exception as e: print('voice check skipped:', e)

@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
           mkdir -p ~/.fonts && curl -sSfL -o ~/.fonts/Anton.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf && fc-cache -f
-          pip install -q "edge-tts>=7.2,<8" "playwright>=1.49" "numpy>=2,<3" && playwright install --with-deps chromium > /dev/null
+          pip install -q "edge-tts>=7.2,<8" "playwright>=1.49" "numpy>=2,<3" "faster-whisper>=1.1" && playwright install --with-deps chromium > /dev/null
       - name: Render
         run: python animated/make.py "${{ matrix.story }}" out
       - uses: actions/upload-artifact@v4
