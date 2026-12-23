@@ -43,7 +43,7 @@ const LOOKS = {
 const STOP = new Set(('the a an and of to in on at for his her its with by from as but or was is were '
   + 'their he she it that this who which into than then').split(' '));
 // Accents off first, so "Simón" matches a chapter name "simon" (it was "simn").
-const bare = (w) => String(w).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9']/g, '');
+const bare = (w) => String(w).replace(/[’‘]/g, "'").normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9']/g, '');
 
 function python(args) {
   // -P keeps the script's own folder off the import path.
@@ -145,6 +145,9 @@ function cutTimes(words, duration, { target = 2.1, min = 1.4, max = 2.9, fast = 
  * also forced cuts, so the picture changes on "Number four".
  */
 function planShots(words, duration, ranked, chapters = [], claimed = null, { hookEnd = null } = {}) {
+  // A name said in the first breath owns the opening shot: a cut that early is
+  // not made, so the opener used to stay on whichever photo ranked best.
+  chapters = chapters.map((c) => (c.at > 0 && c.at <= 0.6 ? { ...c, at: 0 } : c));
   const forced = chapters.map((c) => c.at).filter((t) => t > 0.5 && t < duration - 1);
   // The opener keeps the hook headline; the next six seconds cut quicker.
   const fast = hookEnd ? [hookEnd, hookEnd + 6] : null;

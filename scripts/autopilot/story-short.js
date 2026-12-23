@@ -39,6 +39,8 @@ const { LANES } = require('./lanes');
 const { footballNews } = require('../../utils/news-feed');
 const { renderStoryV2 } = require('../../utils/short-style-v2');
 const { reviewShort } = require('../../utils/video-review');
+const { verifyPerson, vetPhotos, nameMismatches, CheckDown, bare } = require('../../utils/photo-check');
+const failures = require('./story-failures');
 const { findFootage } = require('../../utils/archive-footage');
 const { tightenNarration } = require('../../utils/tighten-narration');
 const { storyBank } = require('./story-bank');
@@ -872,6 +874,148 @@ async function renderStills(lane, id, text, photos, { style = 'v1', title = '', 
   return { video, seconds, style: 'v1' };
 }
 
+// ---------------------------------------------------------------- photo checks
+
+/**
+ * The team a person is with in this episode, as { team } (null when the
+ * episode is about no team: private life, a court case, an award). Rooney
+ * sacked by Birmingham is shown at Birmingham, not in a DC United shirt.
+ * Null when no model answered: the caller skips the story.
+ */
+async function teamOf(ai, subject, story, brief) {
+  const prompt = `Wikipedia article "${brief.title}":
+"""
+${brief.text.slice(0, 7000)}
+"""
+
+The episode: ${story.moment}
+
+Which ONE team is ${subject} with in this episode, as player, manager or staff: the club or
+national team whose shirt belongs on screen while it is told? Use the team at THAT time. null when
+the episode is not about a team (family, health, a crime, tax, an award, childhood) or no team fits.
+Return ONLY JSON: {"team": "Real Madrid"} or {"team": "Portugal national team"} or {"team": null}`;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const t = parseJson(await ai.generateText(prompt, { maxTokens: 500, temperature: 0 })).team;
+      return { team: t && !/^(null|none|n\/a)$/i.test(String(t).trim()) ? String(t).trim() : null };
+    } catch { /* asked once more */ }
+  }
+  return null;
+}
+
+// Faces are compared where real photographs of the person exist.
+const hasFaces = (lane, year) => lane.categoryId === '17' || Boolean(year && year >= 1930);
+
+/**
+ * Which downloaded photos may be used. groups: [{ name, kind, team, shows,
+ * ref: path of the person's main picture, photos: [saved] }]. A person's photo
+ * must match their face, then the vision model must pass every one. Returns
+ * the Set of paths that passed; throws CheckDown when a check could not run.
+ */
+async function passedPhotos({ lane, story, year, groups }) {
+  const football = lane.categoryId === '17';
+  const out = new Set();
+  const items = new Map();
+  for (const g of groups) {
+    let photos = g.photos;
+    if (g.kind === 'person' && hasFaces(lane, year) && photos.length) {
+      const v = verifyPerson({ refs: g.ref ? [g.ref] : [], photos: photos.map((p) => p.path) });
+      // Football shows the person. Elsewhere a photo with nobody in it (the
+      // car, the house) may belong to them; a face that is not theirs may not.
+      photos = photos.filter((p) => v.same.has(p.path) || (!football && (!v.ok || !v.result[p.path]?.faces)));
+      const cut = g.photos.filter((p) => !photos.includes(p));
+      logger.info(`face check: ${g.name}: ${photos.length}/${g.photos.length} confirmed (${v.how})${cut.length ? `; out: ${cut.slice(0, 4).map((p) => p.title.slice(0, 50)).join(' | ')}` : ''}`);
+    }
+    for (const p of photos) if (!items.has(p.path)) items.set(p.path, { ...p, shows: g.shows || g.name, team: g.team || null });
+  }
+  if (!items.size) return out;
+  const bad = await vetPhotos({ items: [...items.values()], story: `${story.title || ''}. ${story.moment}`, year, football, logger });
+  for (const p of items.keys()) if (!bad.has(p)) out.add(p);
+  return out;
+}
+
+const tokens = (text) => new Set(String(text).split(/\s+/).map(bare).filter(Boolean));
+
+/**
+ * The narration without the names no photo exists for: "Gareth Bale" over
+ * somebody else's face is what viewers called fake. They become who they are
+ * ("a teammate"), and the result is fact-checked again. Null when it cannot be done.
+ */
+async function withoutNames(ai, writer, text, people, story, brief, WORDS) {
+  const names = people.map((p) => p.article.replace(/\([^)]*\)/g, '').trim());
+  const prompt = `Narration of a YouTube Short:
+"""
+${text}
+"""
+There is no picture of: ${names.join(', ')}. Rewrite the narration so none of them is named, not
+even by surname or nickname: say who they are to the story instead ("a teammate", "the club's
+president", "his killer"). Change nothing else: same facts, same order, same first sentence unless
+it names one of them, about the same length. Add no fact. Return only the narration.`;
+  for (let i = 0; i < 2; i++) {
+    const next = String(await writer.generateText(prompt, { maxTokens: 1400, temperature: 0.3 }).catch(() => ''))
+      .replace(/^#+.*$/gm, '').replace(/\*\*/g, '').replace(/[‐-‒]/g, '-').replace(/\s+/g, ' ').trim();
+    const said = tokens(next);
+    const n = words(next);
+    if (!next || people.some((p) => p.says.some((w) => said.has(w)))) continue;
+    if (n < WORDS.min * 0.85 || n > WORDS.max * 1.1 || unsourcedNumbers(next, brief.text).length || hookProblem(next)) continue;
+    const flagged = await unsupportedSentences(ai, next, { ...brief, text: `${text}\n\n${brief.text}` });
+    if (flagged && !flagged.size) return next;
+  }
+  return null;
+}
+
+/**
+ * Render, then look at every shot of the finished video; take out what does
+ * not fit and render again, until a look finds nothing wrong. What posts is
+ * always a cut that was itself checked: until 23 Dec 2026 a "last cut" went out
+ * unseen, and so did everything when no model answered. people: [{ name, says,
+ * photos: Set }], who must be on screen when named.
+ * Returns { rendered, photos } or { skip }; throws CheckDown when nobody can check.
+ */
+const MAX_LOOKS = 4;
+async function renderChecked({ lane, id, text, photos, opts, minPhotos, title, subject, people = [], about = new Map(), old = false }) {
+  const nameOf = new Map(photos.map((p) => [p.path, p.title.replace(/^File:/, '')]));
+  let keep = photos;
+  let o = { ...opts, chapters: opts.chapters || [], faceRequired: opts.faceRequired || [] };
+  let cast = people;
+  let video = null;
+  // A short that is turned down is deleted, never left in the video folder:
+  // the uploader takes whatever is there, and from 12 to 15 Nov it posted five
+  // rejected renders under their file names while the approved ones were lost.
+  const refuse = async (why) => { if (video) await fsp.rm(video, { force: true }).catch(() => {}); return { skip: why }; };
+  for (let look = 1; look <= MAX_LOOKS; look++) {
+    const rendered = await renderStills(lane, id, text, keep, o);
+    if (rendered.skip) return refuse(rendered.skip);
+    video = rendered.video;
+    if (!rendered.shots) return refuse('rendered in the old look, which cannot be checked');
+    const review = await reviewShort({ video, shots: rendered.shots, words: rendered.words, title, subject, lane: lane.name, nameOf, about, old, logger })
+      .catch((e) => { logger.warn(`review: ${String(e.message).slice(0, 120)}`); return null; });
+    if (!review) { await refuse(''); throw new CheckDown('no photo checker answered, so nothing is posted'); }
+    const missed = nameMismatches(rendered.shots, rendered.words, cast);
+    for (const m of missed) logger.info(`review: "${m.name}" is said at ${m.at.toFixed(1)}s and is not on screen`);
+    if (!review.bad.length && !missed.length) {
+      logger.info(`review: every shot fits (look ${look})`);
+      return { rendered, photos: keep };
+    }
+    if (missed.some((m) => !m.clip)) return refuse(`${missed.find((m) => !m.clip).name} is named but not on screen`);
+    const drop = new Set(review.bad.filter((b) => !b.clip).map((b) => b.image));
+    keep = keep.filter((p) => !drop.has(p.path));
+    if (keep.length < minPhotos) return refuse(`only ${keep.length} photo(s) left after the check`);
+    cast = cast.map((p) => ({ ...p, photos: new Set([...p.photos].filter((x) => !drop.has(x))) }));
+    const bare1 = cast.find((p) => !p.photos.size);
+    if (bare1) return refuse(`no photo of ${bare1.name} passed the check`);
+    o = {
+      ...o,
+      chapters: o.chapters.map((c) => ({ ...c, photos: c.photos.filter((p) => !drop.has(p)) })).filter((c) => c.photos.length),
+      faceRequired: o.faceRequired.filter((p) => !drop.has(p)),
+      // a rejected stock clip takes the stock clips out; a rejected archive clip, that footage
+      stockClips: o.stockClips !== false && !missed.length && !review.bad.some((b) => b.clip && !b.archive),
+      archive: missed.length ? [] : (o.archive || []).filter((v) => !review.bad.some((b) => b.archive && b.image === `archive:${v.title}`))
+    };
+  }
+  return refuse(`still wrong after ${MAX_LOOKS} looks`);
+}
+
 /**
  * Which look a lane's next story gets. `lane.v2`: 'on', 'off' (default), or
  * 'ab' — the two looks alternate by count, so after two weeks they have the
@@ -917,6 +1061,8 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
   const storiesPath = base('stories.json');
   const done = readJson(storiesPath, []);
   const ledger = readJson(base('shorts', 'uploads.json'), {});
+  const failedPath = base('story-failures.json');
+  const failed = failures.fresh(readJson(failedPath, {}));
   // Uploads from before the stories list (Muamba was posted twice in October
   // that way, and a third time on 10 Nov): their titles count as told too.
   const listed = new Set(done.map((d) => d.id));
@@ -946,8 +1092,8 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
   // real lines from those articles instead, minus anyone told this fortnight.
   const ownBank = lane.story?.bank;
   const bank = sequelOf || pinned ? []
-    : ownBank ? ownBank.articles.filter((a) => !recent.has(fold(a.replace(/\([^)]*\)/g, '').trim()))).map((article) => ({ article }))
-      : variant ? [] : await storyBank(lane, [...done, ...oldTold], { n: 45, logger }).catch(() => []);
+    : ownBank ? ownBank.articles.filter((a) => !failures.tired(failed, a) && !recent.has(fold(a.replace(/\([^)]*\)/g, '').trim()))).map((article) => ({ article }))
+      : variant ? [] : (await storyBank(lane, [...done, ...oldTold], { n: 45, logger }).catch(() => [])).filter((b) => !failures.tired(failed, b.article));
   if (bank.length) logger.info(`story bank: ${bank.slice(0, 8).map((b) => b.article).join(' | ')} …`);
   if (hot.length) logger.info(`trending: ${hot.slice(0, 12).join(' | ')} …`);
   const news = sequelOf || pinned || !lane.news ? [] : (await footballNews()).slice(0, 30);
@@ -998,6 +1144,7 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       continue;
     }
     for (const raw of stories) {
+      const trouble = archival.trouble;
       // The proposer sometimes writes an article's URL form ("Kylian_Mbapp%C3%A9",
       // "Zlatan_Ibrahimovi%C4%87" in the 20 Nov preview), which no lookup finds.
       const story = { ...raw, article: wikiTitle(raw.article), subject: wikiTitle(raw.subject) };
@@ -1013,6 +1160,16 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       // The megastar test is only those names.
       if (lane.story?.only && !lane.story.only.test(fold(`${subject} | ${story.article}`))) { logger.info(`skip ${subject}: not one of this test's names`); continue; }
       if (!sequel && !pinned && (recent.has(fold(subject)) || takenThisRun.has(fold(subject)))) continue;
+      // A story that keeps failing is left alone for a month: Jesús de Miguel's
+      // was written and rendered in 13 of 24 runs (20-23 Dec) and never posted.
+      if (!sequel && !pinned && failures.blocked(failed, story)) { logger.info(`skip ${subject}: failed before (${failures.why(failed, story)})`); continue; }
+      // Why it is given up, counted unless Commons itself was down.
+      const giveUp = async (why) => {
+        logger.info(`skip ${subject}: ${why}`);
+        if (sequel || pinned || dryRun || archival.trouble !== trouble) return;
+        failures.note(failed, story, why);
+        await fsp.writeFile(failedPath, JSON.stringify(failed, null, 2));
+      };
       if (done.some((d) => fold(d.moment) === fold(story.moment))) continue;
       // The same episode under another name or wording is a repeat for good, not
       // for 14 days: Munich 1958 went out on 9 Oct, 31 Oct and 7 Nov (as
@@ -1042,19 +1199,54 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       // category) — but none taken after the episode: a 2026 photo in a 2017
       // story shows the wrong team, the wrong kit, the wrong face.
       const year = eventYear(story.moment);
-      const event = year ? await archival.eventPhotos(eventQueries(story.moment, subject, year), { year, must: eventKeys(story.moment, subject), limit: 6 }).catch(() => []) : [];
-      const pool = await subjectPhotos(archival, brief.title || story.article, subject, year, { football: lane.categoryId === '17' });
-      const found = [...new Map([...event, ...pool].map((x) => [x.title, x])).values()].slice(0, 10);
-      if (event.length) logger.info(`${subject}: ${event.length} photo(s) of the episode itself`);
+      const football = lane.categoryId === '17';
+      const kind = subjectKind(subject);
       // Football: 4 photos over 40 seconds is the same few faces on repeat
       // (Muamba preview, 9 Nov), what viewers swiped on de la Fuente's Part 1.
-      const minPhotos = lane.minPhotos || (lane.categoryId === '17' ? 5 : 3);
-      if (found.length < minPhotos) { logger.info(`skip ${subject}: only ${found.length} usable photo(s)`); continue; }
+      const minPhotos = lane.minPhotos || (football ? 5 : 3);
+      let team = null;
+      if (football && kind === 'person') {
+        const t = await teamOf(ai, subject, story, brief);
+        if (!t) { logger.info(`skip ${subject}: no answer on which team the story is about`); continue; }
+        team = t.team;
+        logger.info(`${subject}: ${team ? `shown with ${team}` : 'no team in this story'}`);
+      }
+      const event = year ? await archival.eventPhotos(eventQueries(story.moment, subject, year), { year, must: eventKeys(story.moment, subject), limit: 6 }).catch(() => []) : [];
+      const pool = await subjectPhotos(archival, brief.title || story.article, subject, year, { football, team, need: minPhotos });
+      const found = [...new Map([...pool, ...event].map((x) => [x.title, x])).values()].slice(0, 20);
+      if (event.length) logger.info(`${subject}: ${event.length} photo(s) of the episode itself`);
+      if (found.length < minPhotos) { await giveUp(`only ${found.length} usable photo(s)`); continue; }
 
-      const text = await narrate(ai, { ...story, subject, writerNote: lane.story?.writerNote, ...(sequel ? { previously: sequel.previously, part: sequel.part } : {}) },
+      // The photos are looked at before a word is written: the script writer
+      // has ~20 free requests a day, and most stories fall on their photos.
+      const idFor = () => {
+        let x = sequel
+          ? `story-${slug(subject, 20)}-p${sequel.part}-${slug(story.moment, 12)}`
+          : `story-${slug(subject, 20)}-${slug(story.moment, 16)}`;
+        while (ledger[x]) x += 'x';
+        return x;
+      };
+      const id = idFor();
+      const imgDir = base('reference', id);
+      const dropDir = () => fsp.rm(imgDir, { recursive: true, force: true }).catch(() => {});
+      let saved = [];
+      if (!dryRun) {
+        const got = await archival.downloadArchivalImages([...new Map([...found, ...(pool.ref ? [pool.ref] : [])].map((x) => [x.title, x])).values()], imgDir);
+        const path1 = new Map(got.map((p) => [p.title, p.path]));
+        const inPool = new Set(pool.map((x) => x.title));
+        const wanted = got.filter((p) => found.some((x) => x.title === p.title));
+        const passed = await passedPhotos({ lane, story, year, groups: [
+          { name: subject, kind, team, ref: pool.ref && path1.get(pool.ref.title), photos: wanted.filter((p) => inPool.has(p.title)) },
+          { name: subject, kind: 'event', shows: `the episode itself (${story.moment})`, photos: wanted.filter((p) => !inPool.has(p.title)) }
+        ] }).catch(async (e) => { await dropDir(); throw e; });
+        saved = wanted.filter((p) => passed.has(p.path)).slice(0, 12);
+        if (saved.length < minPhotos) { await dropDir(); await giveUp(`only ${saved.length} photo(s) passed the check`); continue; }
+      }
+
+      let text = await narrate(ai, { ...story, subject, writerNote: lane.story?.writerNote, ...(sequel ? { previously: sequel.previously, part: sequel.part } : {}) },
         brief, writer, lane.story?.words || DEFAULT_WORDS);
-      if (!text) { logger.info(`skip ${subject}: no clean narration`); continue; }
-      if (!pinned && SEXUAL_CASE.test(text)) { logger.info(`skip ${subject}: the script tells a sexual-offence case`); continue; }
+      if (!text) { await dropDir(); await giveUp('no clean narration'); continue; }
+      if (!pinned && SEXUAL_CASE.test(text)) { await dropDir(); await giveUp('the script tells a sexual-offence case'); continue; }
 
       // The model still stacks emojis ("😳💀") despite the rule; keep the first.
       let seen = false;
@@ -1066,112 +1258,83 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       // went out on 8 Nov (Kevlar dates from 1965; the WWII vests were doron
       // plate). A title the article does not back is not posted.
       const titleCheck = await unsupportedSentences(ai, `${title.replace(/\p{Extended_Pictographic}️?/gu, '').trim().replace(/[.!?]*$/, '.')}`, brief).catch(() => null);
-      if (!titleCheck || titleCheck.size) { logger.info(`skip ${subject}: title not backed by the article: "${title}"`); continue; }
+      if (!titleCheck || titleCheck.size) { await dropDir(); logger.info(`skip ${subject}: title not backed by the article: "${title}"`); continue; }
       if (sequel) title = `${title.replace(/[.!?]+$/, '')} (Part ${sequel.part})`;
-      let id = sequel
-        ? `story-${slug(subject, 20)}-p${sequel.part}-${slug(story.moment, 12)}`
-        : `story-${slug(subject, 20)}-${slug(story.moment, 16)}`;
-      while (ledger[id]) id += 'x';
       takenThisRun.add(fold(subject));
       logger.success(`${id}: "${title}" — ${words(text)} words`);
       if (dryRun) return { id, title, text, subject, article: brief.title, photos: found.length, ...(sequel ? { part: sequel.part } : {}), ...(variant ? { variant } : {}) };
 
       // ---- render
       // Who and what the narration names, each with its own photos on its words.
-      const beats = await beatPhotos(archival, await photoPlan(ai, text, story, subject), year, { football: lane.categoryId === '17', subject, text }).catch(() => []);
-      if (beats.length) logger.info(`${subject}: photos for ${beats.length} beat(s): ${beats.map((b) => `${b.names[0]}=${b.photos.length}`).join(', ')}`);
+      const plan = await photoPlan(ai, text, story, subject);
+      if (!plan) { await dropDir(); logger.info(`skip ${subject}: no list of who the narration names`); continue; }
+      let beats = await beatPhotos(archival, plan, year, { football, subject, text }).catch(() => []);
+      const subjectPaths = () => saved.filter((p) => pool.some((x) => x.title === p.title)).map((p) => p.path);
+      const extra = beats.flatMap((b) => [...b.photos, ...(b.ref ? [b.ref] : [])]);
+      const gotBeats = extra.length ? await archival.downloadArchivalImages([...new Map(extra.map((x) => [x.title, x])).values()], imgDir) : [];
+      const beatFile = new Map(gotBeats.map((p) => [p.title, p]));
+      beats = beats.map((b) => ({ ...b, files: b.photos.map((x) => beatFile.get(x.title)).filter(Boolean) }));
+      const okBeats = await passedPhotos({ lane, story, year, groups: beats.map((b) => ({
+        name: b.article, kind: b.kind, team: b.team, ref: b.ref && beatFile.get(b.ref.title)?.path, photos: b.files
+      })) }).catch(async (e) => { await dropDir(); throw e; });
+      beats = beats.map((b) => ({ ...b, files: b.files.filter((p) => okBeats.has(p.path)).slice(0, 2) })).filter((b) => b.files.length);
+      if (beats.length) logger.info(`${subject}: photos for ${beats.length} beat(s): ${beats.map((b) => `${b.names[0]}=${b.files.length}`).join(', ')}`);
+
+      // Nobody is named over somebody else's face: a person without a photo
+      // that passed is described instead, or the story is not told.
+      const said = tokens(text);
+      const named = plan.filter((x) => x.kind === 'person').map((x) => ({ article: x.article, says: sayings(x.words) })).filter((x) => x.says.some((w) => said.has(w)));
+      const faceless = named.filter((x) => !beats.some((b) => b.article === x.article));
+      if (faceless.length) {
+        const who = faceless.map((x) => x.article).join(', ');
+        const inTitle = tokens(title);
+        const redone = faceless.some((x) => x.says.some((w) => inTitle.has(w))) ? null
+          : await withoutNames(ai, writer, text, faceless, story, brief, lane.story?.words || DEFAULT_WORDS);
+        if (!redone) { await dropDir(); await giveUp(`no photo of ${who}, who the story names`); continue; }
+        logger.info(`${subject}: no photo of ${who}, so the narration no longer names them`);
+        text = redone;
+      }
+
+      saved = [...new Map([...saved, ...beats.flatMap((b) => b.files)].map((p) => [p.path, p])).values()];
+      const mine = subjectPaths();
       const subjectKeys = titleKeys(subject, 'person');
-      const imgDir = base('reference', id);
-      const all = [...new Map([...found, ...beats.flatMap((b) => b.photos)].map((x) => [x.title, x])).values()];
-      let saved = await archival.downloadArchivalImages(all, imgDir);
-      if (saved.length < minPhotos) { logger.info(`skip ${subject}: photo downloads failed`); continue; }
-      const pathOf = new Map(saved.map((p) => [p.title, p.path]));
+      const own = saved.filter((p) => mine.includes(p.path) && hasAll(p.title, subjectKeys)).map((p) => p.path);
+      const nowSaid = tokens(text);
+      const surname = bare(subjectKey(subject).split(/\s+/).pop());
+      // the surname; whichever other part of the name is said when that one is not
+      const subjectSays = nowSaid.has(surname) ? [surname] : subjectKeys.map(bare).filter((w) => w.length >= 4 && nowSaid.has(w));
       const chapters = [
         // the subject on their own name, from their own photos that name them
-        { names: subjectKeys.slice(-1), photos: found.filter((x) => hasAll(x.title, subjectKeys)).map((x) => pathOf.get(x.title)).filter(Boolean) },
-        ...beats.map((b) => ({ names: b.names, photos: b.photos.map((x) => pathOf.get(x.title)).filter(Boolean) }))
+        { names: subjectSays, photos: own.length ? own : mine },
+        ...beats.map((b) => ({ names: b.names, photos: b.files.map((p) => p.path) }))
       ].filter((c) => c.photos.length && c.names.length);
+      const people = [
+        ...(kind === 'person' && subjectSays.length ? [{ name: subject, says: subjectSays, photos: new Set(mine) }] : []),
+        ...named.filter((x) => x.says.some((w) => nowSaid.has(w))).map((x) => ({
+          name: x.article, says: x.says,
+          photos: new Set(beats.filter((b) => b.article === x.article).flatMap((b) => b.files.map((p) => p.path)))
+        }))
+      ];
+      const about = new Map([
+        ...beats.flatMap((b) => b.files.map((p) => [p.path, `${b.article}${b.team ? `, with ${b.team}` : ''}`])),
+        ...mine.map((p) => [p, `${subject}${team ? `, with ${team}` : ''}`])
+      ]);
 
       const opts = { style: chooseStyle(lane, done), title, tag: sequel ? `Part ${sequel.part}` : null, chapters,
         // fans of the story's own team, never random people (the first team the narration names)
         clipTeams: beats.filter((b) => b.kind === 'team').map((b) => b.article).slice(0, 1),
         // football: the subject's and every named person's photos must show a face
-        faceRequired: lane.categoryId === '17'
-          ? saved.filter((p) => (subjectKind(subject) === 'person' && pool.some((x) => x.title === p.title))
-            || beats.some((b) => b.kind === 'person' && b.photos.some((x) => x.title === p.title))).map((p) => p.path)
+        faceRequired: football
+          ? [...(kind === 'person' ? mine : []), ...beats.filter((b) => b.kind === 'person').flatMap((b) => b.files.map((p) => p.path))]
           : [] };
       // Real footage of the story from Commons (newsreels, clubs' own CC
       // video), when the lane asks for it: up to 2 clips on the action words.
       if (lane.archiveFootage) opts.archive = await footageFor(subject, story.moment, year, logger);
-      let rendered = await renderStills(lane, id, text, saved, opts);
-      if (rendered.skip) { logger.warn(`${id}: ${rendered.skip}`); continue; }
-
-      // The AI reviewer watches the finished short before it can post (asked
-      // for on 9 Nov, after the previews showed city gates, a coin and a prime
-      // minister). Photos it finds out of place come out and the short is cut
-      // again, once; if it still objects, or too few photos are left, the story
-      // is skipped. No answer from any model: posted on the photo rules alone.
-      const nameOf = new Map(saved.map((p) => [p.path, p.title.replace(/^File:/, '')]));
-      const watch = () => (rendered.shots ? reviewShort({ video: rendered.video, shots: rendered.shots, words: rendered.words, title, subject, lane: lane.name, nameOf, logger })
-        .catch((e) => { logger.warn(`review: ${String(e.message).slice(0, 120)}`); return null; }) : null);
-      // A short the reviewer turns down is deleted, never left in the video
-      // folder: the uploader takes whatever is there, and from 12 to 15 Nov it
-      // posted five rejected renders under their file names ("story-artemisia-
-      // in-480-bce-artem") while the approved shorts were thrown away.
-      const rejectedVideo = rendered.video;
-      const discard = () => fsp.rm(rejectedVideo, { force: true }).catch(() => {});
-      let review = await watch();
-      if (review?.bad.length) {
-        const drop = new Set(review.bad.filter((b) => !b.clip).map((b) => b.image));
-        const keep = saved.filter((p) => !drop.has(p.path));
-        if (keep.length < minPhotos) { logger.info(`skip ${subject}: the reviewer rejected ${drop.size} photo(s), ${keep.length} left`); await discard(); continue; }
-        // a rejected stock clip takes the stock clips out; a rejected archive clip, that footage
-        const withoutClips = (o, bad) => ({
-          ...o,
-          stockClips: o.stockClips !== false && !bad.some((b) => b.clip && !b.archive),
-          archive: (o.archive || []).filter((v) => !bad.some((b) => b.archive && b.image === `archive:${v.title}`))
-        });
-        const retry = withoutClips({
-          ...opts,
-          chapters: chapters.map((c) => ({ ...c, photos: c.photos.filter((p) => !drop.has(p)) })).filter((c) => c.photos.length),
-          faceRequired: opts.faceRequired.filter((p) => !drop.has(p))
-        }, review.bad);
-        rendered = await renderStills(lane, id, text, keep, retry);
-        if (rendered.skip) { logger.warn(`${id}: ${rendered.skip}`); await discard(); continue; }
-        saved = keep;
-        const first = review;
-        review = await watch();
-        // A beat that fails is dropped, not the short (the find-broll skill).
-        // The reviewer does not always agree with itself (Spartacus preview,
-        // 19 Nov: a print and a Colosseum aerial it passed, it turned down the
-        // next time), so a second objection no longer kills the story: the
-        // short is cut a last time from only the photos a look has seen and
-        // passed, no stock clips, no footage either look turned down. Nothing
-        // in it is new, so it posts without a third look. Too few of those
-        // photos and the story is skipped, as before.
-        if (review?.bad.length) {
-          const looks = [first, review];
-          const rejected = new Set(looks.flatMap((r) => r.bad.map((b) => b.image)));
-          const seen = new Set(looks.flatMap((r) => r.seen || []));
-          const approved = keep.filter((p) => seen.has(p.path) && !rejected.has(p.path));
-          if (approved.length < minPhotos) {
-            logger.info(`skip ${subject}: the reviewer still rejects ${review.bad.length} frame(s); ${approved.length} passed photo(s) left`);
-            await discard();
-            continue;
-          }
-          const ok = new Set(approved.map((p) => p.path));
-          logger.info(`review: last cut from the ${approved.length} photo(s) the reviewer passed`);
-          rendered = await renderStills(lane, id, text, approved, {
-            ...retry,
-            chapters: retry.chapters.map((c) => ({ ...c, photos: c.photos.filter((p) => ok.has(p)) })).filter((c) => c.photos.length),
-            faceRequired: retry.faceRequired.filter((p) => ok.has(p)),
-            stockClips: false,
-            archive: (retry.archive || []).filter((v) => seen.has(`archive:${v.title}`) && !rejected.has(`archive:${v.title}`))
-          });
-          if (rendered.skip) { logger.warn(`${id}: ${rendered.skip}`); await discard(); continue; }
-          saved = approved;
-        }
-      }
+      const checked = await renderChecked({ lane, id, text, photos: saved, opts, minPhotos, title, subject, people, about, old: !football && (!year || year < 1880) })
+        .catch(async (e) => { await dropDir(); throw e; });
+      if (checked.skip) { await dropDir(); await giveUp(checked.skip); continue; }
+      const { rendered } = checked;
+      saved = checked.photos;
       const { video, seconds } = rendered;
       const dirs = { copy: base('shorts', 'copy') };
       // The photos are only needed for this render, and their credits are in the copy.
@@ -1192,7 +1355,7 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       const series = sequel ? { sequelOf: sequelOf.id, part: sequel.part, root: sequel.root } : {};
       done.push({ id, subject, article: brief.title, moment: story.moment, title, at: new Date().toISOString(), style: rendered.style, ...series, ...(variant ? { variant } : {}) });
       await fsp.writeFile(storiesPath, JSON.stringify(done, null, 2));
-      return { id, title, video, seconds, ...series, ...(variant ? { variant } : {}) };
+      return { id, title, video, seconds, reviewed: true, ...series, ...(variant ? { variant } : {}) };
     }
   }
   throw new Error('no story survived verification this run');
@@ -1234,22 +1397,31 @@ ${text}
 """
 The story: ${story.moment}
 
-List what a viewer should SEE as each thing is named: every person, team,
-stadium, trophy or competition the narration names, other than ${subject}
-(already covered). For each give:
+List what a viewer should SEE as each thing is named: FIRST every single person the
+narration names other than ${subject} (already covered), however briefly, then the
+teams, stadiums, trophies and competitions. For each give:
 - "words": the word or words in the narration that name it, lower case, as
   spoken (surnames; "keeper" if that is how a goalkeeper is referred to)
 - "article": its exact English Wikipedia article title
 - "kind": "person", "team", "place" or "trophy"
-At most 7 items, most important first. Return ONLY JSON:
-{"items": [{"words": ["neuer"], "article": "Manuel Neuer", "kind": "person"}]}`;
-  try {
-    const items = parseJson(await ai.generateText(prompt, { maxTokens: 1200, temperature: 0.1 })).items || [];
-    return items.filter((x) => x && x.article && Array.isArray(x.words) && x.words.length).slice(0, 7);
-  } catch {
-    return [];
+- "team": for a footballer or manager, the club or national team they are with in this
+  story; null otherwise
+At most 10 items. Return ONLY JSON:
+{"items": [{"words": ["neuer"], "article": "Manuel Neuer", "kind": "person", "team": "Germany national team"}]}`;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const { items } = parseJson(await ai.generateText(prompt, { maxTokens: 1600, temperature: 0.1 }));
+      if (!Array.isArray(items)) continue;
+      return items.filter((x) => x && x.article && Array.isArray(x.words) && x.words.length)
+        // the subject under another spelling is the subject
+        .filter((x) => fold(x.article) !== fold(subject)).slice(0, 10);
+    } catch { /* asked once more */ }
   }
+  return null;
 }
+
+/** The single words that say a planned name: the last word of each way it is spoken. */
+const sayings = (list) => [...new Set((list || []).map((w) => bare(String(w).trim().split(/\s+/).pop())).filter((w) => w.length >= 3))];
 
 /** The words a file name must contain to be a photo of `article` (surname, club name, trophy name). */
 function titleKeys(article, kind) {
@@ -1346,7 +1518,9 @@ async function beatPhotos(archival, plan, year, { football = false, subject = ''
       if (ok.length && words.length) out.push({ names: [...new Set(words)], photos: ok, article: item.article, kind: item.kind });
       continue;
     }
-    let found = (await archival.gatherForArticle(item.article, item.article.replace(/\([^)]*\)/g, '').trim(), { total: 14 }).catch(() => []))
+    const gathered = await archival.gatherForArticle(item.article, item.article.replace(/\([^)]*\)/g, '').trim(), { total: 20 }).catch(() => []);
+    const ref = item.kind === 'person' ? gathered.find((x) => x.source === 'main') : null;
+    let found = gathered
       .filter((x) => !OFF_TOPIC.test(x.title) && !SNAPSHOT.test(x.title) && !(football && item.kind === 'person' && NOT_THE_PLAYER.test(x.title)))
       // A football beat person (a referee, an opponent) is shown only by a file
       // that names them or their article's main image: Howard Webb's category
@@ -1364,7 +1538,9 @@ async function beatPhotos(archival, plan, year, { football = false, subject = ''
         .filter((x) => shows(x.title, item, keys));
     }
     const words = item.words.map((w) => String(w).toLowerCase().split(/\s+/).pop()).filter((w) => w.length >= 3);
-    if (found.length && words.length) out.push({ names: [...new Set(words)], photos: found.slice(0, 2), article: item.article, kind: item.kind });
+    const withTeam = item.kind === 'person' && item.team ? teamFirst(found, item.team) : found;
+    // more than are used (2): the photo checks turn some down
+    if (found.length && words.length) out.push({ names: [...new Set(words)], photos: withTeam.slice(0, item.kind === 'person' ? 6 : 3), article: item.article, kind: item.kind, team: item.kind === 'person' ? item.team || null : null, ref });
   }
   return out;
 }
@@ -1428,13 +1604,20 @@ const EVENTISH = /\b(disaster|crash|tragedy|final|match|massacre|riot|cup|war|in
 const MEMORIAL = /\b(memorial|plaque|monument|grave|tomb|tribute|remembrance|clock|wreath|gedenk\w*|commemorat\w*)\b/i;
 const subjectKind = (subject) => (EVENTISH.test(String(subject)) ? 'event' : isTeam(subject) ? 'team' : 'person');
 
+/** Photos that Commons itself says are from this team come first, the order otherwise kept. */
+function teamFirst(list, team) {
+  const key = folded(subjectKey(team));
+  const has = (x) => key.length >= 3 && folded(`${x.title} ${x.description || ''} ${x.categories || ''}`).includes(key);
+  return [...list.filter(has), ...list.filter((x) => !has(x))];
+}
+
 /**
  * The subject's own photos for an episode in `year`: up to 40 looked at (14
  * was mostly team sheets for Salah), named in the file when a person or team,
  * never long after the episode (memorials excepted for events), closest first.
  * Adults may fall back to photos up to 3 years after when nothing closer exists.
  */
-async function subjectPhotos(archival, article, subject, year, { football = false } = {}) {
+async function subjectPhotos(archival, article, subject, year, { football = false, team = null, need = 3 } = {}) {
   const kind = subjectKind(subject);
   // The subject's own category is trusted as before: the someone-else rule cut
   // Zidane to 2 photos (9 Nov); it guards the side people's beats instead.
@@ -1444,25 +1627,38 @@ async function subjectPhotos(archival, article, subject, year, { football = fals
   const fullName = titleKeys(subject, 'person').filter((w) => !/^(junior|jr|filho|neto|sr)$/.test(w));
   const named = (x) => x.source === 'main' || x.source === 'category'
     || (kind === 'person' ? hasAll(x.title, fullName) : hasKey(x.title, [folded(subjectKey(subject))]));
-  const all = (await archival.gatherForArticle(article, subject, { total: 40 }).catch(() => []))
+  const gathered = await archival.gatherForArticle(article, subject, { total: 40 }).catch(() => []);
+  // The story's own team, asked for by name: the general photos of a famous
+  // player are mostly another club's or his country's.
+  if (kind === 'person' && team) {
+    const more = await archival.fetchArchivalImages(`${subject} ${subjectKey(team)}`, { must: [subjectKey(subject)], bonus: [subjectKey(team)] }, { limit: 15 }).catch(() => []);
+    const have = new Set(gathered.map((x) => x.title));
+    gathered.push(...more.filter((x) => !have.has(x.title)).map((x) => ({ ...x, source: 'search' })));
+  }
+  // Kept whatever its year: the face every other photo is compared with.
+  const ref = kind === 'person' ? gathered.find((x) => x.source === 'main') || null : null;
+  const done = (list) => Object.assign(team ? teamFirst(list, team) : [...list], { ref });
+  const all = gathered
     .filter((x) => !OFF_TOPIC.test(x.title) && !NOT_A_PHOTO.test(x.title))
     .filter((x) => !(football && kind === 'person' && NOT_THE_PLAYER.test(x.title)))
     .filter((x) => !(football && kind !== 'event' && (!named(x) || /\bdocument\b/i.test(x.title))));
   const sorted = (list) => (year ? list.sort(byEra(year)) : list);
-  if (!year) return all;
-  if (kind === 'event') return sorted(all.filter((x) => !tooLate(x, year) || MEMORIAL.test(x.title)));
+  if (!year) return done(all);
+  if (kind === 'event') return done(sorted(all.filter((x) => !tooLate(x, year) || MEMORIAL.test(x.title))));
   // dated tiers, nearest first; an undated photo only in the last one. For a
   // person, a few years AFTER comes before many years before (an adult looks
   // the same at 25 and 28; at 17 he does not: the teenage Vinicius).
   const tiers = kind === 'team'
     ? [[year - 4, year + 1], [year - 8, year + 1], [-Infinity, year + 1]]
-    : [[year - 3, year + 1], [year - 3, year + 3], [year - 10, year + 3], [-Infinity, year + 3]];
+    // Football stops at 6 years: Neymar's 2021 final was told over photos of him
+    // as a teenager. Elsewhere any earlier photo may be all there is.
+    : [[year - 3, year + 1], [year - 3, year + 3], ...(football ? [[year - 6, year + 3]] : [[year - 10, year + 3], [-Infinity, year + 3]])];
   for (const [i, [lo, hi]] of tiers.entries()) {
     const last = i === tiers.length - 1;
     const pick = all.filter((x) => (x.year ? x.year >= lo && x.year <= hi : last));
-    if (pick.length >= 3 || last) return sorted(pick);
+    if (pick.length >= need || last) return done(sorted(pick));
   }
-  return [];
+  return done([]);
 }
 function eventQueries(moment, subject, year) {
   const surname = subjectKey(subject);
@@ -1570,25 +1766,24 @@ async function makeSeriesPart(lane, due, { dryRun = false, rerender = false } = 
   if (dryRun) return { id, title, text: full, subject: part.subject, article: brief.title, part: n, of };
 
   const done = readJson(base('stories.json'), []);
-  const rendered = await renderStills(lane, id, full, saved, {
-    style: chooseStyle(lane, done), title: part.title,
-    tag: of > 1 ? `Part ${n} of ${of}` : null, label: part.label || null,
-    next: nextPart ? `Part ${n + 1}` : null, chapters, clipTeams: part.clipTeams || [],
-    // hand-picked photos: no generic crowd clips (they show other clubs: Galatasaray in Real Madrid Part 4)
-    stockClips: !part.photos.every((g) => g.files),
-    archive: lane.archiveFootage ? await footageFor(part.subject, part.moment, eventYear(part.moment), logger) : []
-  });
-  await fsp.rm(imgDir, { recursive: true, force: true });
-  if (rendered.skip) throw new Error(rendered.skip);
-  // The AI reviewer watches a series part too. Its photos were picked and
-  // looked at by hand, so nothing is dropped; what it objects to is logged.
-  if (rendered.shots) {
-    const nameOf = new Map(saved.map((p) => [p.path, p.title.replace(/^File:/, '')]));
-    await reviewShort({ video: rendered.video, shots: rendered.shots, words: rendered.words, title, subject: part.subject, lane: lane.name, nameOf, logger })
-      .catch((e) => logger.warn(`review: ${String(e.message).slice(0, 120)}`));
-  }
+  // Checked like every other short: every shot looked at, what does not fit
+  // taken out, and nothing posted that no look has passed. Until 23 Dec 2026
+  // the reviewer's objections to a series part were only logged.
+  const checked = await renderChecked({
+    lane, id, text: full, photos: saved, minPhotos: 4, title, subject: part.subject,
+    opts: {
+      style: chooseStyle(lane, done), title: part.title,
+      tag: of > 1 ? `Part ${n} of ${of}` : null, label: part.label || null,
+      next: nextPart ? `Part ${n + 1}` : null, chapters, clipTeams: part.clipTeams || [],
+      // hand-picked photos: no generic crowd clips (they show other clubs: Galatasaray in Real Madrid Part 4)
+      stockClips: !part.photos.every((g) => g.files),
+      archive: lane.archiveFootage ? await footageFor(part.subject, part.moment, eventYear(part.moment), logger) : []
+    }
+  }).finally(dropPhotos);
+  if (checked.skip) throw new Error(checked.skip);
+  const { rendered } = checked;
 
-  const credits = saved.map((p) => `• ${p.title.replace(/^File:/, '')} — ${String(p.artist || 'unknown').slice(0, 80)}, ${p.license}`);
+  const credits = checked.photos.map((p) => `• ${p.title.replace(/^File:/, '')} — ${String(p.artist || 'unknown').slice(0, 80)}, ${p.license}`);
   const back = prev ? `◀ Part ${n - 1}: https://youtube.com/shorts/${prev.videoId}\n\n` : '';
   await fsp.writeFile(base('shorts', 'copy', `${id}_short.txt`),
     `${back}${full}\n\nSources:\n${brief.urls.join('\n')}\nPhotos (Wikimedia Commons):\n${credits.join('\n')}${footageCredits(rendered.shots)}${rendered.music ? `\n\n${rendered.music}` : ''}`);
@@ -1604,7 +1799,7 @@ async function makeSeriesPart(lane, due, { dryRun = false, rerender = false } = 
     series: series.key, part: n, of, root, ...(prev ? { sequelOf: prev.id } : {})
   });
   await fsp.writeFile(base('stories.json'), JSON.stringify(done, null, 2));
-  return { id, title, video: rendered.video, seconds: rendered.seconds, part: n, root };
+  return { id, title, video: rendered.video, seconds: rendered.seconds, reviewed: true, part: n, root };
 }
 
 if (require.main === module) {
@@ -1644,4 +1839,4 @@ if (require.main === module) {
     .catch((e) => { logger.error(`story-short failed: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };
+module.exports = { makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };

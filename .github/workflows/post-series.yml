@@ -50,7 +50,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # The branch as it is NOW. A run that waited its turn behind another one
+      # is otherwise given the code and state from when it was queued: on 22 Dec
+      # 2026 that state had not heard of Antigonus yet, and it was posted again.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 50
 
       - uses: actions/setup-node@v4
         with:
@@ -126,7 +132,4 @@ jobs:
         run: |
           git config user.name "autopilot"
           git config user.email "actions@users.noreply.github.com"
-          git add state
-          git diff --cached --quiet || git commit -m "state: post series ${{ github.event.inputs.series_key }} $(date -u +%F)"
-          git pull --rebase --quiet || true
-          git push
+          node scripts/autopilot/save-state.js "state: post series ${{ github.event.inputs.series_key }} $(date -u +%F)"

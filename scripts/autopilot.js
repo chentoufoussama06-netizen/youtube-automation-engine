@@ -283,7 +283,7 @@ async function postStoryShort(lane, st, sequelOf = null, pinned = null, seriesDu
   try {
     made = await makeStoryShort(lane.name, { dryRun: DRY, sequelOf, story: pinned, seriesDue, variant });
   } catch (error) {
-    return { ok: false, msg: `${lane.name}: no ${kind} — ${error.message}` };
+    return { ok: false, checkDown: Boolean(error.checkDown), msg: `${lane.name}: no ${kind} — ${error.message}` };
   }
   if (DRY) return { ok: true, msg: `${lane.name}: would post ${kind} "${made.title}"` };
 
@@ -312,9 +312,22 @@ function forgetStory(lane, id) {
   }
 }
 
+/**
+ * What was just posted is recorded in GitHub at once, not only at the end of a
+ * run that may take hours: a record that is lost is a story posted twice
+ * (Antigonus, 22 and 23 Dec 2026).
+ */
+function pushState() {
+  if (DRY || process.env.GITHUB_ACTIONS !== 'true') return;
+  const res = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'autopilot', 'save-state.js')], { cwd: ROOT, encoding: 'utf8' });
+  log(res.status === 0 ? 'state saved' : `state not saved yet, the end of the run tries again: ${`${res.stdout}${res.stderr}`.trim().slice(-200)}`);
+}
+
 /** Gate, upload and publish a rendered short ({ id, video, title }). */
 function publishMade(lane, st, made, kind, event, variant = null) {
   const gate = check(made.video, 'short');
+  // No photo check, no post: whatever made this video says every shot was looked at.
+  if (!made.reviewed) { gate.ok = false; gate.problems.push('its photos were never checked'); }
   if (!gate.ok) {
     fs.rmSync(made.video, { force: true });
     forgetStory(lane, made.id);
@@ -408,6 +421,8 @@ let longformPostedThisRun = false;
 
 async function postLongform(lane, st) {
   // A lane restarted on a new niche must not post its old niche's compilations.
+  // Its photos go through no check yet (photo-check.js): off until they do.
+  if (process.env.LONGFORM_UNCHECKED !== 'on') return `${lane.name}: long-form off (its photos are not checked)`;
   if (lane.longform === false) return `${lane.name}: long-form off`;
   if (longformPostedThisRun) return `${lane.name}: long-form waits a day (one per run keeps the upload quota)`;
   const last =Object.values(st.longform).map((v) => Date.parse(v.uploadedAt)).sort().pop() || 0;
@@ -532,6 +547,8 @@ async function main() {
       try {
         const msg = await postRomano(lane, st);
         if (msg) summary.push(msg);
+        saveState(lane, st);
+        if (msg) pushState();
       } catch (error) {
         summary.push(`${lane.name}: Romano roundup crashed — ${error.message}`);
       }
@@ -561,7 +578,7 @@ async function main() {
         const sp = specials[i - postedToday];
         if (sp) {
           res = await postStoryShort(lane, st, sp.sequelOf || null, null, sp.seriesDue || null);
-          if (!res.ok && !res.uploaded) {
+          if (!res.ok && !res.uploaded && !res.checkDown) {
             st.failures[sp.key] = (st.failures[sp.key] || 0) + 1;
             log(`${res.msg}; posting a fresh story instead`);
             summary.push(res.msg);
@@ -569,13 +586,17 @@ async function main() {
           }
         } else if (lane.test && testToday() < (lane.test.perDay ?? 1)) {
           res = await postStoryShort(lane, st, null, null, null, lane.test.name);
-          if (!res.ok && !res.uploaded) {
+          if (!res.ok && !res.uploaded && !res.checkDown) {
             log(`${res.msg}; posting an ordinary story instead`);
             summary.push(res.msg);
             res = null;
           }
         }
-        summary.push((res || await postStoryShort(lane, st)).msg);
+        res = res || await postStoryShort(lane, st);
+        summary.push(res.msg);
+        if (res.ok) { saveState(lane, st); pushState(); }
+        // Nobody to check the photos: the next run tries again.
+        if (res.checkDown) break;
       } catch (error) {
         summary.push(`${lane.name}: story short crashed — ${error.message}`);
       }

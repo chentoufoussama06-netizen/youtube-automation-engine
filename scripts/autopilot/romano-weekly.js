@@ -27,8 +27,11 @@ const { AITextService } = require('../../utils/ai-text-service');
 const { ArchivalImageService } = require('../../utils/archival-images');
 const { newsSearch } = require('../../utils/news-feed');
 const { Logger } = require('../../utils/logger');
-const { renderStills, unsupportedSentences, parseJson } = require('./story-short');
+const { renderChecked, passedPhotos, unsupportedSentences, parseJson } = require('./story-short');
 const { LANES } = require('./lanes');
+
+// a club or a person: only a person's face is checked
+const subjectKind = (s) => (/\b(f\.?c\.?|c\.?f\.?|a\.?c\.?|united|city|club|real|athletic|sporting|inter|national|team|hotspur|bayern|barcelona|arsenal|chelsea|liverpool|juventus|borussia|paris)\b/i.test(s) ? 'team' : 'person');
 
 const ROOT = path.join(__dirname, '..', '..');
 const logger = new Logger('RomanoWeekly');
@@ -45,7 +48,7 @@ numbered, each with its outlet and date.
 ${corpus}
 """
 
-Pick the 5 biggest DISTINCT football stories Romano reported this week. Rules:
+Pick the 8 biggest DISTINCT football stories Romano reported this week, biggest LAST. Rules:
 - A story carried by several outlets beats one carried by one.
 - Skip betting tips, podcasts, adverts, opinion pieces, and anything that is
   only "linked" without a claim attributed to Romano.
@@ -112,27 +115,33 @@ async function verifiedScript(ai, picks, corpus) {
 }
 
 /**
- * Photos for the countdown, downloaded to `dir`: Romano himself for the intro,
- * then each story's own subject (gatherForArticle — the person's own pictures,
- * not filename matches on a surname, which gave a metal pole for "López").
- * Returns { saved, chapters } with chapters as [{ cue: 'five', photos }].
+ * Photos for the countdown, downloaded to `dir` and checked: Romano himself
+ * for the intro, then each story's own subject (gatherForArticle, the
+ * person's own pictures, not filename matches on a surname, which gave a metal
+ * pole for "López"). A story whose subject has no photo that passes is left
+ * out before anything is written. Returns { picks (5), saved, chapters }.
  */
-async function roundupPhotos(archival, picks, dir) {
+async function roundupPhotos(archival, lane, picks, dir) {
   const CUES = ['five', 'four', 'three', 'two', 'one'];
-  const groups = [{ cue: null, found: await archival.gatherForArticle('Fabrizio Romano', 'Fabrizio Romano', { total: 2 }).catch(() => []) }];
-  for (const [i, p] of picks.entries()) {
+  const year = new Date().getUTCFullYear();
+  const groups = [];
+  for (const p of [{ subject: 'Fabrizio Romano', intro: true }, ...picks]) {
     const subject = String(p.subject).replace(/\([^)]*\)/g, '').trim();
-    groups.push({ cue: CUES[i], found: await archival.gatherForArticle(subject, subject, { total: 3 }).catch(() => []) });
+    const found = await archival.gatherForArticle(subject, subject, { total: 6 }).catch(() => []);
+    const saved = await archival.downloadArchivalImages(found, dir);
+    const main = found.find((f) => f.source === 'main');
+    groups.push({ pick: p, name: subject, kind: subjectKind(subject), ref: main && saved.find((s) => s.title === main.title)?.path, photos: saved });
   }
-  const all = groups.flatMap((g) => g.found);
-  if (all.length < 4) throw new Error(`only ${all.length} usable photos`);
-  const saved = await archival.downloadArchivalImages(all, dir);
-  if (saved.length < 4) throw new Error('photo downloads failed');
-  const pathOf = new Map(saved.map((s) => [s.title, s.path]));
-  const chapters = groups.filter((g) => g.cue)
-    .map((g) => ({ cue: g.cue, photos: g.found.map((f) => pathOf.get(f.title)).filter(Boolean) }))
-    .filter((c) => c.photos.length);
-  return { saved, chapters };
+  const ok = await passedPhotos({ lane, story: { title: 'Football transfer news of the week', moment: groups.map((g) => g.name).join(', ') }, year, groups });
+  const left = groups.map((g) => ({ ...g, photos: g.photos.filter((p) => ok.has(p.path)).slice(0, 3) })).filter((g) => g.photos.length);
+  const intro = left.filter((g) => g.pick.intro);
+  const stories = left.filter((g) => !g.pick.intro).slice(-5);
+  if (stories.length < 5) throw new Error(`only ${stories.length} of the week's stories have a photo that passed`);
+  return {
+    picks: stories.map((g) => g.pick),
+    saved: [...new Map([...intro, ...stories].flatMap((g) => g.photos).map((p) => [p.path, p])).values()],
+    chapters: stories.map((g, i) => ({ cue: CUES[i], photos: g.photos.map((p) => p.path) }))
+  };
 }
 
 async function makeRomanoRoundup(laneName, { dryRun = false } = {}) {
@@ -146,26 +155,35 @@ async function makeRomanoRoundup(laneName, { dryRun = false } = {}) {
   const corpus = items.map((it, i) => `${i + 1}. ${it.title} (${it.outlet}, ${it.date.slice(0, 10)})`).join('\n');
   logger.info(`${items.length} headlines naming Romano this week`);
 
-  const picks = (await pickStories(ai, corpus)).filter((p) => p.subject && p.claim).slice(0, 5);
-  if (picks.length < 3) throw new Error(`only ${picks.length} usable stories in the headlines`);
+  let picks = (await pickStories(ai, corpus)).filter((p) => p.subject && p.claim).slice(0, 8);
+  if (picks.length < 5) throw new Error(`only ${picks.length} usable stories in the headlines`);
   logger.info(`stories: ${picks.map((p) => p.subject).join(' | ')}`);
-
-  const text = await verifiedScript(ai, picks, corpus);
-  if (!text) throw new Error('no narration survived the fact-check');
 
   const day = new Date().toISOString().slice(0, 10);
   const id = `story-romano-week-${day}`;
+  const imgDir = base('reference', id);
+  const dropPhotos = () => fsp.rm(imgDir, { recursive: true, force: true });
+  let photos = { saved: [], chapters: [] };
+  if (dryRun) picks = picks.slice(-5);
+  else {
+    photos = await roundupPhotos(new ArchivalImageService(), lane, picks, imgDir).catch(async (e) => { await dropPhotos(); throw e; });
+    picks = photos.picks;
+  }
+
+  const text = await verifiedScript(ai, picks, corpus);
+  if (!text) { await dropPhotos(); throw new Error('no narration survived the fact-check'); }
+
   const title = "Fabrizio Romano's 5 Biggest Stories This Week";
   logger.success(`${id}: "${title}" — ${words(text)} words`);
   if (dryRun) return { id, title, text, picks, items };
 
-  const imgDir = base('reference', id);
-  const { saved, chapters } = await roundupPhotos(new ArchivalImageService(), picks, imgDir);
   // Not part of the look A/B (only story shorts are), so it gets the new look wherever a lane has it.
-  const rendered = await renderStills(lane, id, text, saved,
-    { style: ['on', 'ab'].includes(lane.v2) ? 'v2' : 'v1', title, tag: 'Weekly roundup', chapters });
-  await fsp.rm(imgDir, { recursive: true, force: true });
-  if (rendered.skip) throw new Error(rendered.skip);
+  const checked = await renderChecked({
+    lane, id, text, photos: photos.saved, minPhotos: 5, title, subject: `this week's football news: ${picks.map((p) => p.subject).join(', ')}`,
+    opts: { style: ['on', 'ab'].includes(lane.v2) ? 'v2' : 'v1', title, tag: 'Weekly roundup', chapters: photos.chapters }
+  }).finally(dropPhotos);
+  if (checked.skip) throw new Error(checked.skip);
+  const { rendered, photos: saved } = checked;
 
   const used = [...new Set(picks.flatMap((p) => p.headlines || []).map(Number))]
     .filter((n) => items[n - 1]).map((n) => `• ${items[n - 1].outlet}: ${items[n - 1].title}`);
@@ -182,7 +200,7 @@ async function makeRomanoRoundup(laneName, { dryRun = false } = {}) {
     keywords: ['Fabrizio Romano', 'transfer news', 'football news', ...picks.map((p) => p.subject)].slice(0, 15)
   });
   await fsp.writeFile(queuePath, JSON.stringify(queue, null, 2));
-  return { id, title, video: rendered.video, seconds: rendered.seconds };
+  return { id, title, video: rendered.video, seconds: rendered.seconds, reviewed: true };
 }
 
 if (require.main === module) {

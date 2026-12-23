@@ -61,11 +61,19 @@ function photoYear(meta = {}, title = '') {
   return m ? Number(m[1]) : null;
 }
 
+/** What Commons says the photo shows (caption and categories), for the photo checks. */
+function photoAbout(meta = {}) {
+  const strip = (v, n) => String(v?.value || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  return { description: strip(meta.ImageDescription, 300), categories: strip(meta.Categories, 300) };
+}
+
 class ArchivalImageService {
   constructor(options = {}) {
     this.logger = options.logger || new Logger('ArchivalImages');
     this.minWidth = Number(process.env.ARCHIVAL_MIN_WIDTH) || 600;
     this.requestDelayMs = Number(process.env.ARCHIVAL_DELAY_MS) || 1200;
+    // Calls Commons never answered: "no photos" then says nothing about the story.
+    this.trouble = 0;
   }
 
   async _api(params, attempt = 1, endpoint = COMMONS_API) {
@@ -73,7 +81,7 @@ class ArchivalImageService {
     const response = await fetch(url, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
       signal: AbortSignal.timeout(30000)
-    });
+    }).catch((e) => { this.trouble++; throw e; });
 
     // Commons answers a plain-text scolding rather than JSON when it throttles,
     // which surfaces as an unhelpful "Unexpected token 'Y'" parse error unless
@@ -89,6 +97,7 @@ class ArchivalImageService {
       return this._api(params, attempt + 1, endpoint);
     }
     if (!response.ok || !body.trimStart().startsWith('{')) {
+      this.trouble++;
       throw new Error(`Commons HTTP ${response.status}: ${body.slice(0, 90).replace(/\s+/g, ' ')}`);
     }
     const json = JSON.parse(body);
@@ -101,6 +110,7 @@ class ArchivalImageService {
       await new Promise((resolve) => setTimeout(resolve, wait));
       return this._api(params, attempt + 1, endpoint);
     }
+    if (/too-busy|maxlag|ratelimited/i.test(json.error?.code || '')) this.trouble++;
     return json;
   }
 
@@ -277,7 +287,7 @@ class ArchivalImageService {
         license: license.license,
         artist: license.artist,
         credit: license.credit,
-        year: photoYear(info.extmetadata, title)
+        year: photoYear(info.extmetadata, title), ...photoAbout(info.extmetadata)
       });
     }
 
@@ -331,7 +341,7 @@ class ArchivalImageService {
         title, score: 3, width: info.width, height: info.height,
         url: info.thumburl || info.url, descriptionUrl: info.descriptionurl,
         license: license.license, artist: license.artist, credit: license.credit,
-        year: photoYear(info.extmetadata, title)
+        year: photoYear(info.extmetadata, title), ...photoAbout(info.extmetadata)
       });
     }
     accepted.sort((a, b) => b.width - a.width);
@@ -352,7 +362,7 @@ class ArchivalImageService {
         title, score: 3, width: info.width, height: info.height,
         url: info.thumburl || info.url, descriptionUrl: info.descriptionurl,
         license: license.license, artist: license.artist, credit: license.credit,
-        year: photoYear(info.extmetadata, title)
+        year: photoYear(info.extmetadata, title), ...photoAbout(info.extmetadata)
       });
     }
     return out;

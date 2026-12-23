@@ -236,6 +236,55 @@ def analyze(paths):
     print(json.dumps(info))
 
 
+def verify(plan):
+    """Is this really the person? For each photo, how closely any face in it
+    matches the reference (plan: {"refs": [...], "photos": [...]}).
+
+    A Commons file name or category can be wrong or show a teammate, and the
+    vision reviewer cannot recognise faces, so a photo standing for a named
+    person is compared with that person's main Wikipedia picture (SFace).
+    Without a usable reference face, the face that repeats in the most photos
+    is the reference; when none repeats, nobody is confirmed.
+    Prints {"ok": bool, "how": ..., "photos": {path: {"faces", "score", "same"}}}.
+    """
+    if not (os.path.exists(YUNET) and os.path.exists(SFACE)):
+        print(json.dumps({'ok': False, 'how': 'no face models', 'photos': {}}))
+        return
+    det = cv2.FaceDetectorYN.create(YUNET, '', (320, 320), 0.8, 0.3, 50)
+    rec = cv2.FaceRecognizerSF.create(SFACE, '')
+
+    def faces_of(p):
+        img = cv2.imread(p)
+        if img is None:
+            return []
+        h, w = img.shape[:2]
+        s = min(1.0, 1280 / max(w, h))
+        small = cv2.resize(img, None, fx=s, fy=s) if s < 1 else img
+        det.setInputSize((small.shape[1], small.shape[0]))
+        _, rows = det.detect(small)
+        rows = sorted((r for r in (rows if rows is not None else []) if r[2] >= 40), key=lambda r: -r[2] * r[3])
+        return [rec.feature(rec.alignCrop(small, r)).copy() for r in rows]
+
+    same = lambda a, b: float(rec.match(a, b, cv2.FaceRecognizerSF_FR_COSINE))
+    found = {p: faces_of(p) for p in dict.fromkeys(plan['refs'] + plan['photos'])}
+    # The main picture is of the person: its biggest face.
+    ref, how = next(((found[p][0], 'main picture') for p in plan['refs'] if found[p]), (None, None))
+    if ref is None:
+        cands = [(p, f) for p in plan['photos'] for f in found[p]]
+        best, support = None, 0
+        for p, f in cands:
+            n = sum(any(same(f, g) >= SAME_PERSON for g in found[q]) for q in plan['photos'] if q != p)
+            if n > support:
+                best, support = f, n
+        if support >= 2:
+            ref, how = best, 'face repeated in %d photos' % (support + 1)
+    out = {}
+    for p in plan['photos']:
+        score = max((same(ref, f) for f in found[p]), default=0.0) if ref is not None else 0.0
+        out[p] = {'faces': len(found[p]), 'score': round(score, 3), 'same': score >= SAME_PERSON}
+    print(json.dumps({'ok': ref is not None, 'how': how or 'no reference face', 'photos': out}))
+
+
 def analyze_haar(paths):
     front = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
     profile = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_profileface.xml')
@@ -666,4 +715,4 @@ if __name__ == '__main__':
     else:
         with open(sys.argv[2], encoding='utf-8') as fh:
             plan = json.load(fh)
-        {'render': render, 'audio': audio}[mode](plan)
+        {'render': render, 'audio': audio, 'verify': verify}[mode](plan)
