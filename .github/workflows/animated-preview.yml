@@ -1,0 +1,33 @@
+name: Animated preview
+# Test renders of the animated shorts (animated/). Posts nothing: no YouTube token is used here and permissions are read-only.
+on:
+  push:
+    branches: [animated-shorts]
+    paths: ["animated/**", ".github/workflows/animated-preview.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: animated-preview
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        story: [caligula, caesar-pirates, cleopatra, bed-car, snooze-court, wave-norway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          mkdir -p ~/.fonts && curl -sSfL -o ~/.fonts/Anton.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf && fc-cache -f
+          pip install -q "edge-tts>=7.2,<8" "playwright>=1.49" "numpy>=2,<3" && playwright install --with-deps chromium > /dev/null
+      - name: Render
+        run: python animated/make.py "${{ matrix.story }}" out
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.story }}", path: out/, retention-days: 14 }
