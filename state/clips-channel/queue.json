@@ -755,6 +755,20 @@
       "shortTitle": "Cap Arcona bombed – over 4,000 prisoners died in 1945",
       "article": "SS Cap Arcona",
       "categoryId": "27"
+    },
+    {
+      "id": "story-hampshire-in-june-1916-the",
+      "topic": "In June 1916 the British cruiser Hampshire struck a mine off the Orkney Islands, sinking and killing Secretary of State for War Lord Kitchener.",
+      "keywords": [
+        "Hampshire",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Hampshire hit a mine, killing Lord Kitchener",
+      "article": "HMS Hampshire (1903)",
+      "categoryId": "27"
     }
   ]
 }
