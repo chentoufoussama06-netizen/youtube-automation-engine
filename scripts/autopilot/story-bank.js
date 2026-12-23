@@ -57,8 +57,10 @@ const BANKS = {
   // From memory the proposer named ships with no article or an invented episode:
   // 17 of 24 in the 23 Dec 2026 preview, which ended with no story.
   'Viral Vault Clip': {
-    minViews: 3000,
-    categories: ['Maritime disasters', 'Ghost ships', 'Missing ships', 'Ships lost with all hands', 'Ocean liners']
+    minViews: 1500,
+    categories: ['Maritime disasters', 'Ghost ships', 'Missing ships', 'Ships lost with all hands', 'Shipwrecks in the Atlantic Ocean'],
+    // the sea-disaster category also holds planes, trains, raids and general articles
+    not: /\b(flight|rail|train|raid|film|novel|crash)\b|^(shipwreck|ghost ship|ocean liner|flying dutchman)$/i
   }
 };
 
@@ -155,7 +157,7 @@ async function buildBank(laneName, logger = console) {
   const out = [];
   for (const [article, c] of from) {
     const e = views.get(article);
-    if (!e || e.views < spec.minViews || NOT_A_STORY.test(e.desc)) continue;
+    if (!e || e.views < spec.minViews || NOT_A_STORY.test(e.desc) || spec.not?.test(article)) continue;
     out.push({ article, views: e.views, from: c, about: e.desc.slice(0, 80) });
   }
   out.sort((a, b) => b.views - a.views);
