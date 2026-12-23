@@ -49,6 +49,7 @@ const { makeStoryShort } = require('./autopilot/story-short');
 const { pickSequel } = require('./autopilot/sequels');
 const { seriesPartDue, partId } = require('./autopilot/series');
 const { makeRomanoRoundup } = require('./autopilot/romano-weekly');
+const { reserveOf } = require('./autopilot/reserve');
 
 const ROOT = path.join(__dirname, '..');
 const LONGFORM_GAP_DAYS = Number(process.env.LONGFORM_GAP_DAYS) || 2;
@@ -323,6 +324,41 @@ function pushState() {
   log(res.status === 0 ? 'state saved' : `state not saved yet, the end of the run tries again: ${`${res.stdout}${res.stderr}`.trim().slice(-200)}`);
 }
 
+const inCloud = () => !DRY && process.env.GITHUB_ACTIONS === 'true';
+// Before this hour (UTC) a day without a story is left to the next run.
+const RESERVE_FROM = 13;
+
+/** No story today: post a kept one (autopilot/reserve.js). Null when there is nothing to do. */
+function postReserve(lane, st) {
+  if (!lane.reserve || !inCloud() || new Date().getUTCHours() < RESERVE_FROM) return null;
+  const reserve = reserveOf({ dir: base(lane), gh, log });
+  const made = reserve.take(base(lane, 'shorts', 'video'), (id) => Boolean(ledgerOf(lane)[id]));
+  if (!made) return { ok: false, msg: `${lane.name}: the reserve is empty` };
+  const res = publishMade(lane, st, made, 'reserve short', 'story');
+  // An upload that failed keeps its place: the next run tries it again.
+  if (res.ok || !res.uploaded) reserve.done(made);
+  fs.rmSync(made.video, { force: true });
+  return res;
+}
+
+/** One more finished short for the reserve, at most one a run, once the day is posted. */
+async function fillReserve(lane) {
+  if (!lane.reserve || !inCloud()) return null;
+  const reserve = reserveOf({ dir: base(lane), gh, log });
+  if (reserve.list().length >= lane.reserve) return null;
+  let made;
+  try {
+    made = await makeStoryShort(lane.name, {});
+  } catch (error) {
+    return `${lane.name}: nothing new for the reserve — ${error.message}`;
+  }
+  const gate = check(made.video, 'short');
+  if (gate.ok && reserve.put(made)) { pushState(); return `${lane.name}: "${made.title}" kept in reserve (${reserve.list().length} of ${lane.reserve})`; }
+  fs.rmSync(made.video, { force: true });
+  forgetStory(lane, made.id);
+  return `${lane.name}: ${made.id} not kept${gate.ok ? '' : ` — ${gate.problems.join('; ')}`}`;
+}
+
 /** Gate, upload and publish a rendered short ({ id, video, title }). */
 function publishMade(lane, st, made, kind, event, variant = null) {
   const gate = check(made.video, 'short');
@@ -593,6 +629,10 @@ async function main() {
           }
         }
         res = res || await postStoryShort(lane, st);
+        if (!res.ok && !res.uploaded) {
+          const kept = postReserve(lane, st);
+          if (kept) { summary.push(res.msg); res = { ...kept, checkDown: res.checkDown }; }
+        }
         summary.push(res.msg);
         if (res.ok) { saveState(lane, st); pushState(); }
         // Nobody to check the photos: the next run tries again.
@@ -616,6 +656,18 @@ async function main() {
       summary.push(`${lane.name}: long-form crashed — ${error.message}`);
     }
     saveState(lane, st);
+  }
+
+  // After every channel has its posts: the reserve must not take their AI quota.
+  for (const lane of lanes.filter((l) => !l.paused && l.reserve)) {
+    const today = new Date().toISOString().slice(0, 10);
+    if (!stateOf(lane).history.some((h) => h.event === 'story' && String(h.at).startsWith(today))) continue;
+    try {
+      const msg = await fillReserve(lane);
+      if (msg) summary.push(msg);
+    } catch (error) {
+      summary.push(`${lane.name}: reserve crashed — ${error.message}`);
+    }
   }
 
   for (const lane of lanes) {

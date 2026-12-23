@@ -334,6 +334,9 @@ const LANES = [
     // in 28 days on its old reposted clips; every old video unlisted). The warm
     // grade suits the archive photographs Commons has of old ships.
     storyShortsPerDay: 1,
+    // One a day, for certain (the owner, 23 Dec 2026): this many finished,
+    // checked shorts are kept for a day that finds no story (reserve.js).
+    reserve: 3,
     longform: false,
     look: 'ancient',              // warm archive grade, gold box
     theme: 'sea',                 // storm and underwater clips, dark music
