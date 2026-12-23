@@ -1053,6 +1053,20 @@
       "event": "story",
       "id": "story-ryan-giggs-giggs-was-arrest",
       "url": "https://www.youtube.com/watch?v=9DaUW52aD-4"
+    },
+    {
+      "at": "2026-12-23T12:52:48.886Z",
+      "event": "story",
+      "id": "story-thierry-henry-his-influence-on",
+      "url": "https://www.youtube.com/watch?v=obn6rcL6vmE",
+      "variant": "megastar"
+    },
+    {
+      "at": "2026-12-23T13:12:09.093Z",
+      "event": "story",
+      "id": "story-david-beckham-as-the-fan-prote",
+      "url": "https://www.youtube.com/watch?v=p4xWT5XV17c",
+      "variant": "megastar"
     }
   ],
   "pendingLinks": [],

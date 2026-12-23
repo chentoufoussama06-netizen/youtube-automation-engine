@@ -2144,6 +2144,20 @@
       "shortTitle": "Nefertiti Vanishes from History",
       "article": "Nefertiti",
       "categoryId": "27"
+    },
+    {
+      "id": "story-antigonus-antigonus-i-was",
+      "topic": "Antigonus I was slain at the Battle of Ipsus in 301 BCE.",
+      "keywords": [
+        "Antigonus",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Antigonus Killed at the Battle of Ipsus",
+      "article": "Antigonus I Monophthalmus",
+      "categoryId": "27"
     }
   ]
 }
