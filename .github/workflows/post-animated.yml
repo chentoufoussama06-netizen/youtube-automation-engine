@@ -1,0 +1,52 @@
+name: Schedule two animated shorts
+# One-off, asked for by the owner on 23 Dec 2026: elevator -> AFTER CACHE 23:00 UTC, Suarez -> Football Files 23:30 UTC.
+on:
+  push:
+    branches: [post-animated]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  elevator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: elevator, path: el, run-id: 51451191699, github-token: "${{ github.token }}" }
+      - run: npm i --no-save --no-audit --no-fund --no-package-lock --ignore-scripts --prefix up googleapis@144 > /dev/null && cp recreated/schedule.js up/
+      - env:
+          YT_CREDENTIALS: ${{ secrets.YT_CREDENTIALS }}
+          TOKEN: ${{ secrets.YT_TOKENS_AFTERCACHE }}
+        run: node up/schedule.js TOKEN @aftercache-1o1 "$(find el -name elevator.mp4)" 2026-12-23T23:00:00Z recreated/elevator.json
+  suarez-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tools
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p ~/.fonts && curl -sSfL -o ~/.fonts/Anton.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf && fc-cache -f
+          pip install -q "edge-tts>=7.2,<8" "playwright>=1.49" "numpy>=2,<3" "faster-whisper>=1.1" && playwright install --with-deps chromium > /dev/null
+      - run: python recreated/make.py en-US-BrianNeural
+      - uses: actions/upload-artifact@v4
+        with: { name: suarez, path: out/suarez.mp4, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: sheet, path: out/sheet.jpg, retention-days: 14 }
+  suarez-schedule:
+    needs: suarez-render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: suarez, path: su }
+      - run: npm i --no-save --no-audit --no-fund --no-package-lock --ignore-scripts --prefix up googleapis@144 > /dev/null && cp recreated/schedule.js up/
+      - env:
+          YT_CREDENTIALS: ${{ secrets.YT_CREDENTIALS }}
+          TOKEN: ${{ secrets.YT_TOKENS }}
+        run: node up/schedule.js TOKEN @footballfilesdocs su/suarez.mp4 2026-12-23T23:30:00Z recreated/suarez.json
