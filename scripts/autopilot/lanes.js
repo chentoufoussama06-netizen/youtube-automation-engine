@@ -70,6 +70,16 @@ const DARK_FOOTBALL_STORY = {
 // Pictures of a prophet or a god are not this channel's to make.
 const ANCIENT_AVOID = /\b(muhammad|mohammed|mahomet|prophet|jesus|christ|moses|abraham|buddha|rama|krishna|shiva|vishnu|ramayana|mahabharata|quran|koran|bible|gospel|allah)\b/i;
 
+// What casual viewers know from school, films and games (23 Dec 2026).
+const ANCIENT_NAMES = ['Julius Caesar', 'Cleopatra', 'Nero', 'Caligula', 'Augustus', 'Mark Antony', 'Alexander the Great',
+  'Hannibal', 'Spartacus', 'Commodus', 'Caracalla', 'Elagabalus', 'Tiberius', 'Claudius', 'Domitian', 'Hadrian', 'Trajan',
+  'Marcus Aurelius', 'Constantine the Great', 'Attila', 'Leonidas I', 'Xerxes I', 'Darius III', 'Cyrus the Great', 'Pyrrhus of Epirus',
+  'Philip II of Macedon', 'Pompey', 'Marcus Licinius Crassus', 'Marcus Junius Brutus', 'Cicero', 'Sulla', 'Gaius Marius', 'Scipio Africanus',
+  'Vercingetorix', 'Boudica', 'Zenobia', 'Agrippina the Younger', 'Messalina', 'Livia', 'Germanicus', 'Sejanus', 'Agrippa Postumus',
+  'Vespasian', 'Titus', 'Vitellius', 'Galba', 'Otho', 'Septimius Severus', 'Geta (emperor)', 'Valerian (emperor)', 'Aurelian', 'Diocletian',
+  'Tutankhamun', 'Ramesses II', 'Ramesses III', 'Akhenaten', 'Nefertiti', 'Hatshepsut', 'Socrates', 'Archimedes', 'Alcibiades', 'Themistocles',
+  'Mithridates VI Eupator', 'Pompeii', 'Colosseum', 'Alaric I', 'Olympias', 'Arminius'];
+
 /*
  * Format tests (2026-11-20, the user: "make these channels reach millions").
  * Every short on the four channels stopped at the ~1,000-view first batch.
@@ -84,36 +94,9 @@ const ANCIENT_AVOID = /\b(muhammad|mohammed|mahomet|prophet|jesus|christ|moses|a
  * story that finds nothing hands its slot to an ordinary one. Stories record
  * `variant`, so stay rate and 48h views can be compared slot against slot.
  */
-const EXPLAINER_STORY = {
-  examples: [
-    'The Secret Engineering Behind Rani Ki Vav  (17k-subscriber channel: 16.4M)',
-    'How Did Ancient Humans Make the First Sharp Stone Tools?  (36k-subscriber channel: 9.2M)',
-    'How the Aztecs Fed Millions Without Cows or Sheep  (16k-subscriber channel: 1.5M)',
-    'The Dark History of Treadmills  (121k-subscriber channel: 1.8M)',
-    'Caracalla Killed While Using the Loo  (this channel: 1,222, one of its best)'
-  ],
-  scope: 'HOW or WHY something in the ancient world worked, that a casual viewer never\n'
-    + '  thought about and will hardly believe: engineering (Roman concrete, aqueducts,\n'
-    + '  the pyramids, the Antikythera mechanism, Greek fire), daily life (toilets, teeth,\n'
-    + '  food, heating, cosmetics), medicine, a strange invention, a lost technique, the\n'
-    + '  ancient origin of something we still use. Rome, Greece, Egypt, Mesopotamia,\n'
-    + '  Persia, Carthage, the Celts. Nothing after 500 CE; no religions or scripture.\n'
-    + '- "article": the thing itself ("Roman concrete", "Antikythera mechanism"), whose\n'
-    + '  article explains how it worked. "moment": the one surprising fact the short\n'
-    + '  explains, with its date or era.',
-  titleRule: 'under 60 characters, a curiosity question or reveal about the thing people\n'
-    + '  know: "How Did ...?", "Why ...?", "The Secret Behind ...", "The Dark History of\n'
-    + '  ...". No emoji. Never promise something the article cannot back.',
-  writerNote: 'This short EXPLAINS how or why it worked, like a sharp documentary, not a battle\n'
-    + 'story. Open on the most surprising fact, then the question it raises, then the\n'
-    + 'answer in 3 to 5 concrete steps the SOURCE gives (materials, numbers, how it was\n'
-    + 'made or used), then why it still matters today. Every step must come from the SOURCE.',
-  avoid: ANCIENT_AVOID,
-  captionExample: 'Roman concrete',
-  tags: ['ancient history', 'history facts', 'ancient engineering'],
-  // 60-75s, the length of the history shorts that broke 1M (median 76s)
-  words: { min: 145, target: 170, max: 200 }
-};
+// The 'explainer' test on Ancient Untold ("How Did ...?", 60-75s) ran from 20 Nov
+// and was taken out on 23 Dec 2026: its last two weeks had a median of 13 views
+// (11 shorts) against 62 for the ordinary stories (31).
 
 // Names casual fans everywhere know (the football shorts that broke 1M).
 const MEGASTARS = ['Cristiano Ronaldo', 'Lionel Messi', 'Neymar', 'Kylian Mbappé', 'Lamine Yamal', 'Erling Haaland',
@@ -132,12 +115,14 @@ const MEGASTAR_STORY = {
   scope: `About ONE of these megastars, the names that pull millions: ${MEGASTARS.join(', ')}.\n`
     + '  An emotional or surprising episode of their life that fans feel: family, a\n'
     + '  sacrifice, a childhood struggle, heartbreak, revenge, loyalty, a rivalry, a\n'
-    + '  comeback, a strange habit or rule, the moment that changed everything.\n'
+    + '  comeback, the moment that changed everything. Something must be at stake.\n'
     + '- NOT career trivia on its own: a debut, a first club, a nomination, a goal\n'
     + '  record (Haaland at Bryne, Salah\'s 32 goals: 84-305 views each on 8-9 Nov).\n'
+    + '- NOT a gesture or curiosity either: a goal dedicated to a mentor, a scarf, a\n'
+    + '  tattoo, a tribute, a photo on a wall (Dec 2026).\n'
     + '- One specific episode, with its year.',
-  titleRule: 'under 60 characters, opens on the megastar\'s name, an emotional or curiosity\n'
-    + '  angle ("Why ...", "The Day ...", "When ..."), may be a question. At most one emoji.\n'
+  titleRule: '40 to 60 characters: the megastar\'s name first, then the shocking or emotional\n'
+    + '  fact itself, stated plainly. At most one emoji.\n'
     + '  Never promise something the article cannot back.',
   // the subject (or its article) must be one of MEGASTARS
   only: /\b(ronaldo|messi|neymar|mbappe|yamal|haaland|salah|vinicius|bellingham|de bruyne|modric|ibrahimovic|zlatan|ronaldinho|beckham|zidane|mourinho|guardiola|sergio ramos|lewandowski|harry kane|benzema|rooney|thierry henry|kaka|buffon|iniesta|son heung|maradona|pele)\b/,
@@ -150,12 +135,13 @@ const MEGASTAR_STORY = {
     articles: MEGASTARS.filter((n) => n !== 'Ronaldo Nazário'),
     subjects: 8,
     minYear: 2008,
-    line: /\b(cried|crying|tears|wept|emotional|mother|father|parents|son|daughter|brother|sister|family|wife|died|death|funeral|injur(ed|y|ies)|surgery|retire(d|ment)?|heartbreak|lost|defeat|missed|final|revenge|rival(ry|s)?|loyal(ty)?|refused|rejected|donat(ed|ion|es)|charity|sacrific\w*|struggl\w*|poverty|childhood|comeback|returned|booed|insult\w*|apologi[sz]\w*|tribute|dedicat\w*|tattoo|banned|red card|sent off|suspen\w*|arrest\w*|prison|jail|kidnap\w*|threat\w*|racis\w*|abuse\w*|protest\w*|sacked|farewell|statue)\b/i,
+    line: /\b(cried|crying|tears|wept|emotional|mother|father|parents|son|daughter|brother|sister|family|wife|died|death|funeral|injur(ed|y|ies)|surgery|retire(d|ment)?|heartbreak|lost|defeat|missed|final|revenge|rival(ry|s)?|loyal(ty)?|refused|rejected|donat(ed|ion|es)|charity|sacrific\w*|struggl\w*|poverty|childhood|comeback|returned|booed|insult\w*|apologi[sz]\w*|banned|red card|sent off|suspen\w*|arrest\w*|prison|jail|kidnap\w*|threat\w*|racis\w*|abuse\w*|protest\w*|sacked|farewell)\b/i,
     pick: 'the most EMOTIONAL or SURPRISING short for fans: family, a sacrifice, tears, heartbreak, revenge, '
-      + 'loyalty, a rivalry, a comeback, a strange habit or rule, the moment that changed a career. Answer line 0 '
-      + 'for a subject with only routine career facts (caps, transfers, goal counts, an award on its own).',
-    title: 'under 60 characters, opening on the megastar\'s name, an emotional or curiosity angle ("Why ...", '
-      + '"The Day ...", "When ..."), may be a question, no emoji.'
+      + 'loyalty, a rivalry, a comeback, the moment that changed a career. Something must be at stake. Answer line 0 '
+      + 'for a subject with only routine career facts (caps, transfers, goal counts, an award on its own) or a small '
+      + 'gesture (a goal dedicated to someone, a scarf, a tattoo, a tribute).',
+    title: '40 to 60 characters, opening on the megastar\'s name, then '
+      + 'the shocking or emotional fact itself stated plainly, no question, no emoji.'
   },
   captionExample: 'Cristiano Ronaldo',
   tags: ['football', 'football story', 'football legends'],
@@ -182,7 +168,7 @@ const LANES = [
     voice: 'en-GB-RyanNeural',
     captionHighlight: '&H0033CCFF&',   // gold
     // Three from 2026-11-23: the planned series (series.js, `lane`) takes the
-    // first slot, the explainer test one, an ordinary story the third. Series
+    // first slot, ordinary stories the other two. Series
     // parts brought this channel 1-4 subscribers each; it had none since 11 Nov.
     storyShortsPerDay: 3,
     series: true,
@@ -194,21 +180,22 @@ const LANES = [
       examples: [
         'Hannibal marches on the Romans  (15-day-old channel: 950K)',
         'The Battle of Cannae, 216 BCE.  (same channel: 695K)',
-        'What Did People in Ancient Rome Actually Do All Day?  (45-day-old channel: 2.1M)',
-        'The Library of Alexandria is Weirder Than You Think  (3-month-old channel: 2.1M)',
+        'Caligula Murdered by His Own Guard  (this channel: 1,629)',
+        'Caracalla Killed While Using the Loo  (this channel: 1,258)',
         'The Emperor Who Made His Horse a Senator'
       ],
       scope: 'A REAL, documented episode from the ancient world (Rome, Greece, Egypt, Carthage,\n'
         + '  Persia, the Bronze Age, Mesopotamia, the Celts and Germanic tribes) that a casual\n'
         + '  viewer has half-heard of or will not believe: a famous battle, an emperor\'s\n'
-        + '  madness or murder, a betrayal, a siege, a lost city, a bizarre law or custom.\n'
+        + '  madness or murder, a betrayal, a siege, a lost city. Never an explainer of how\n'
+        + '  something was built or used, a custom, or a list of an emperor\'s reforms.\n'
         + '- One specific episode with a clear arc and a payoff. The title names it plainly\n'
         + '  (like the examples), optionally ending with one emoji.\n'
         // 2026-11-23, this channel's own 28 days: weekly views fell 13.7K, 6.2K,
         // 3.4K as the picks drifted to names nobody could place.
         + '- A NAME casual viewers know (Caesar, Caligula, Nero, Cleopatra, Alexander,\n'
         + '  Hannibal, Archimedes, Crassus, Spartacus, Caracalla, a famous pharaoh) at a\n'
-        + '  shocking or absurd turn: a humiliating death, madness, betrayal, a bizarre law.\n'
+        + '  shocking or absurd turn: a humiliating death, madness, betrayal.\n'
         + '  What held here: Crassus at Carrhae 1,551 views, Elagabalus 1,324, Caracalla\n'
         + '  killed on the loo 1,228, Archimedes killed by a soldier 1,219, Caligula\'s horse\n'
         + '  1,153. What died: a battle or a satrap viewers cannot place (Bessus 98, the\n'
@@ -217,16 +204,18 @@ const LANES = [
         + '- History only: no prophets, founders of religions, gods or scripture stories\n'
         + '  (Muhammad, Jesus, Moses, Buddha, Rama, Krishna), and nothing after 500 CE.',
       avoid: ANCIENT_AVOID,
+      // Names everyone knows, each on a real line of its own article. A name comes
+      // back after 14 days with another episode; the readership bank (story-bank.js)
+      // only offers names never told, and by 23 Dec it was down to seven.
+      bank: { articles: ANCIENT_NAMES, propose: true },
       captionExample: 'Hannibal',
       tags: ['ancient history', 'roman empire', 'history'],
       // The 950K/695K battle shorts above run ~20s: 22-38s here (check-video
       // rejects anything under 20s).
       // back to the range of its ~1,000-view weeks (23 Oct - 7 Nov)
-      words: { min: 55, target: 70, max: 95 }
-    },
-    // One of the two daily shorts (2026-11-20 test, see EXPLAINER_STORY).
-    // 60-75s needs more pictures than a 25s battle short.
-    test: { name: 'explainer', perDay: 1, story: EXPLAINER_STORY, minPhotos: 6 }
+      // 25-35s (23 Dec 2026): the voice reads ~2.75 words a second
+      words: { min: 70, target: 82, max: 95 }
+    }
   },
   {
     name: 'Football Files',
@@ -353,8 +342,9 @@ const LANES = [
         'A passenger liner vanished in 1909 and has never been found.',
         'The shipwreck survivors who were murdered by their own crew.'
       ],
-      scope: 'A REAL, documented shipwreck or disaster at sea that most people have never heard\n'
-        + '  of: a sinking, a ship that vanished, a mutiny, a ghost ship, a wreck found decades\n'
+      scope: 'A REAL, documented shipwreck or disaster at sea with one shocking fact a stranger\n'
+        + '  would repeat (a huge death toll, almost no survivors, a famous ship, a famous\n'
+        + '  person lost, no trace ever found): a sinking, a ship that vanished, a mutiny, a ghost ship, a wreck found decades\n'
         + '  later. Any era, any country. The Titanic and the Lusitania may be mentioned for\n'
         + '  scale but are never the story.\n'
         + '- One specific ship and episode with a clear arc and a twist. The title states the\n'

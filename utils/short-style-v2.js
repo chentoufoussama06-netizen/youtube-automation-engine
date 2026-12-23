@@ -144,7 +144,7 @@ function cutTimes(words, duration, { target = 2.1, min = 1.4, max = 2.9, fast = 
  * must show López, not whichever photo ranks best overall. Chapter starts are
  * also forced cuts, so the picture changes on "Number four".
  */
-function planShots(words, duration, ranked, chapters = [], claimed = null, { hookEnd = null } = {}) {
+function planShots(words, duration, ranked, chapters = [], claimed = null, { hookEnd = null, openOn = [] } = {}) {
   // A name said in the first breath owns the opening shot: a cut that early is
   // not made, so the opener used to stay on whichever photo ranked best.
   chapters = chapters.map((c) => (c.at > 0 && c.at <= 0.6 ? { ...c, at: 0 } : c));
@@ -180,11 +180,13 @@ function planShots(words, duration, ranked, chapters = [], claimed = null, { hoo
     const from = pool.length ? pool : (safe.length ? safe : ranked);
     // The opener is the best photo; after that, the least-used photo that is
     // not the one just shown, best-ranked first.
-    let first = i === 0 ? opener(from) : null;
+    // `openOn`: the story's own subject opens it, whoever is named first.
+    const subjects = i === 0 ? ranked.filter((r) => openOn.includes(r.path)) : [];
+    let first = i === 0 ? opener(subjects.length ? subjects : from) : null;
     // A faceless opener (a stadium, a far-off match photo boxed in dark space)
     // is what the swiped-away shorts opened on (Salah, 8 Nov: 9 views in 3h).
     // When a name is said during this first shot, open on that face instead.
-    if (first?.card) {
+    if (first?.card && !subjects.length) {
       const early = chapters.find((c) => c.photos?.length && c.at < Math.min(end, 3.5));
       const theirs = early ? ranked.filter((r) => early.photos.includes(r.path)) : [];
       const alt = theirs.length ? opener(theirs) : null;
@@ -519,7 +521,7 @@ function resolveChapters(words, chapters) {
  *   chapters  optional [{ cue, photos }]: a countdown's "Number <cue>" starts a
  *             stretch shown only with its own photos (romano-weekly.js)
  */
-async function renderStoryV2({ words, audioPath, photos, title, look = 'football', accent = '&H004040FF&', tag = null, label = null, next = null, chapters = [], theme = look, clipThemes = [], stockClips = true, faceRequired = [], archive = [], outputPath, workDir, logger = console }) {
+async function renderStoryV2({ words, audioPath, photos, title, look = 'football', accent = '&H004040FF&', tag = null, label = null, next = null, chapters = [], theme = look, clipThemes = [], stockClips = true, faceRequired = [], archive = [], opener: openOn = [], outputPath, workDir, logger = console }) {
   if (!words?.length) throw new Error('v2 render needs word timings');
   await fsp.mkdir(workDir, { recursive: true });
   const ffmpeg = getFFmpegPath();
@@ -561,7 +563,7 @@ async function renderStoryV2({ words, audioPath, photos, title, look = 'football
   const hookEnd = Math.min(3.2, Math.max(1.8, firstStop ? firstStop.end : 2.4));
   // Real footage of the story first (utils/archive-footage.js), then moving
   // shots on the words a still cannot carry (utils/broll.js) where it left room.
-  let shots = planShots(words, duration, ranked, resolved, claimed.size ? claimed : null, { hookEnd });
+  let shots = planShots(words, duration, ranked, resolved, claimed.size ? claimed : null, { hookEnd, openOn });
   shots = await addArchive(shots, words, archive, { chapters: resolved, hookEnd, workDir, logger }).catch((e) => {
     logger.warn?.(`archive: ${String(e.message).slice(0, 120)}`);
     return shots;

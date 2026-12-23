@@ -196,7 +196,49 @@ const SEXUAL_CASE = /\b(rape[ds]?|raping|rapist|sexual(ly)? (assault\w*|abuse\w*
 // `test.story.bank`) passes its own: which lines, from which year on, which pick.
 const DARK_PICK = 'the most gripping short: a death, a crime, a scandal, a ban, a disaster, a collapse, a betrayal. '
   + 'Answer line 0 for a subject with no gripping sentence (routine career facts, results, transfers).';
-const DARK_TITLE = 'under 55 characters, opening on the name people know, stating what happened plainly as a fact, no question, no emoji.';
+const DARK_TITLE = '40 to 60 characters, opening on the name people know, then the shocking fact itself stated plainly, no question, no emoji.';
+
+/*
+ * Title length, letters only (this owner's Football Files, 23 Dec 2026, medians):
+ * up to 35 characters 73-182 views, 36-50 ~780, 51-65 ~980, over 65 25-56.
+ */
+const TITLE = { min: 40, max: 60 };
+const titleLength = (t) => String(t || '').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/\s+/g, ' ').trim().length;
+const titleFits = (t) => titleLength(t) >= TITLE.min && titleLength(t) <= TITLE.max;
+
+/** The story's title, rewritten to 40-60 characters when it is not; null when no rewrite fits. */
+async function fitTitle(ai, story, subject, brief) {
+  if (titleFits(story.title)) return story.title;
+  const names = fold(subject).match(/[a-z]{4,}/g) || [fold(subject)];
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const got = parseJson(await ai.generateText(`Rewrite this YouTube Shorts title: "${story.title}"
+Subject: ${subject}. The episode: ${story.moment}
+SOURCE:
+"""
+${brief.text.slice(0, 4000)}
+"""
+Write 6 titles of 45 to 58 characters each (count them). Each names ${subject} the way people
+know the name, as early as possible, and states the most shocking fact of the episode in plain
+words. No question, no emoji, no hype, nothing the SOURCE does not say.
+Return ONLY JSON: {"titles": ["...", "..."]}`, { maxTokens: 1500, temperature: 0.6 })).titles || [];
+      const ok = got.map((t) => String(t).replace(/[\u2010-\u2012]/g, '-').replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim())
+        .find((t) => titleFits(t) && names.some((w) => fold(t).includes(w)));
+      if (ok) return ok;
+    } catch { /* asked once more */ }
+  }
+  return null;
+}
+
+/*
+ * Small gestures are not stories: "Iwobi Dedicated Goal to His Mentor" and "The
+ * Scarf That Said No to the Glazers" (Dec 2026). A gesture for someone who died
+ * is one (Iniesta's goal for Dani Jarque).
+ */
+const TRIVIA = /\b(dedicat\w*|tributes?|scar(f|ves)|tattoos?|statue|nickname\w*|shirt number|squad number|haircut|hairstyle|autograph|favou?rite)\b/i;
+const GRAVE = /\b(died|dies|dead|death|killed|murder\w*|cancer|funeral|coma|collapsed|banned|arrest\w*|prison|jailed|attack\w*)\b/i;
+const isTrivia = (s) => { const t = `${s.title || ''} ${s.moment || ''}`; return TRIVIA.test(t) && !GRAVE.test(t); };
+
 /**
  * This channel's own results for the pickers: its public story shorts 2 to 21
  * days old, the most and the least watched. The topics then follow what this
@@ -277,18 +319,19 @@ ${resultsBlock(results)}
 ${cands.map((c, i) => `\nSubject ${i + 1}: ${c.subject}\n${c.lines.map((l, j) => `  ${j + 1}. ${l}`).join('\n')}`).join('\n')}
 
 Return ONLY JSON: {"picks": [{"subject": 1, "line": 3, "title": "..."}]}`;
-  const picks = parseJson(await ai.generateText(prompt, { maxTokens: 900, temperature: 0.3 })).picks || [];
+  const picks = parseJson(await ai.generateText(prompt, { maxTokens: 2500, temperature: 0.3 })).picks || [];
   const out = [];
   for (const p of picks) {
     const c = cands[Number(p.subject) - 1];
     const line = c?.lines[Number(p.line) - 1];
     const title = String(p.title || '').trim();
-    if (!c || !line || title.length < 10 || title.length > 80) continue;
+    if (!c || !line || title.length < 10 || title.length > 100) continue;
     // the title names its subject (one of the name's own words)
     const names = fold(c.subject).match(/[a-z]{4,}/g) || [];
     if (!names.some((w) => fold(title).includes(w))) continue;
     out.push({ article: c.article, subject: c.subject, moment: line, title });
   }
+  if (!out.length) logger.info(`bank stories: none usable (${cands.length} subject(s) read, ${picks.length} pick(s))`);
   if (out.length) logger.info(`bank stories: ${out.map((s) => s.title).join(' | ')}`);
   return out;
 }
@@ -323,8 +366,8 @@ Propose 10 stories like these. Rules:
 - "article": the EXACT English Wikipedia article title of the person, event or thing.
 - "subject": the name a photo caption would use (e.g. "${story.captionExample}"), no parentheses.
 - "moment": one sentence naming the episode, with its year.
-- "title": ${story.titleRule || `under 55 characters, opens on the name people know, states the shocking
-  fact or twist in plain words, curiosity gap. Usually NO emoji; at most ONE, and
+- "title": ${story.titleRule || `40 to 60 characters, opens on the name people know, states the shocking
+  fact or twist in plain words. Usually NO emoji; at most ONE, and
   only where it truly fits (the 1,000-view weeks before 8 Nov had none; the
   emoji-on-every-title weeks after fell to a few hundred on both channels).
   Capitalise like the examples. Never promise something the article cannot back.`}
@@ -489,6 +532,8 @@ function hookProblem(text) {
   if (n > 14) return `the first sentence is ${n} words; keep it to 12`;
   if (HYPE.test(first)) return `"${first.match(HYPE)[0]}" is a hype adjective; state the fact instead`;
   if (/^(on|in|during|back in)\s+(\d|the\s+\d|(january|february|march|april|may|june|july|august|september|october|november|december)\b)/i.test(first)) return 'it opens on a date; open on the moment or the fact';
+  // "275. That is when Emperor Aurelian was murdered" (23 Dec 2026 preview): a year shocks nobody.
+  if (/^\d{1,4}(\s?(ad|bc|ce|bce))?[.!?]\s+(that|this|it) (is|was) (when|the year)\b/i.test(String(text).trim())) return 'it opens on a year; open on the moment or the fact';
   return null;
 }
 
@@ -565,7 +610,8 @@ ${brief.text.slice(0, 6000)}
 """
 Write 6 different first sentences, at most 12 words each, that stop a casual viewer
 from scrolling in the first second and lead straight into the narration above.
-Every one names ${story.subject} and lands the most shocking fact of the story. Use
+Every one names ${story.subject} and lands the most shocking fact of the story, with the
+name or the shock inside the first six words. Use
 these shapes (they held viewers best on this channel), filled with THIS story's facts:
 - the twist stated flat: "Ten days after scoring an own goal, he was murdered."
   -> "[time] after [event], [name] was [shocking outcome]."
@@ -648,7 +694,8 @@ ${brief.text.slice(0, 9000)}
 """
 
 Structure:
-1. THE HOOK, the first sentence, at most 12 words. It drops the viewer into the
+1. THE HOOK, the first sentence, at most 12 words. Its first six words already
+   carry the shock: they are all a viewer hears before swiping. It drops the viewer into the
    moment of highest tension, or states the most shocking fact flatly. It must
    NOT summarise the story or give away how it ends. The shapes that hold a
    thumb (shapes only; every fact must come from the SOURCE):
@@ -816,7 +863,7 @@ async function paced(narration, factory, logger) {
   }
 }
 
-async function renderStills(lane, id, text, photos, { style = 'v1', title = '', tag = null, label = null, next = null, chapters = [], clipTeams = [], stockClips = true, faceRequired = [], archive = [] } = {}) {
+async function renderStills(lane, id, text, photos, { style = 'v1', title = '', tag = null, label = null, next = null, chapters = [], clipTeams = [], stockClips = true, faceRequired = [], archive = [], opener = [] } = {}) {
   const base = (...p) => path.join(ROOT, lane.dataRoot, ...p);
   const factory = new ShortsFactory({});
   const dirs = Object.fromEntries(['audio', 'captions', 'copy', 'video', 'work'].map((k) => [k, base('shorts', k)]));
@@ -839,7 +886,7 @@ async function renderStills(lane, id, text, photos, { style = 'v1', title = '', 
       const v2 = await renderStoryV2({
         words: narration.words, audioPath: audio, photos: photos.map((p) => p.path), title, tag, label, next, chapters,
         look: lane.look || 'football', theme: lane.theme || lane.look || 'football',
-        clipThemes: lane.categoryId === '17' ? clipTeams.map(teamTheme).filter(Boolean).slice(0, 1) : [], stockClips, faceRequired, archive,
+        clipThemes: lane.categoryId === '17' ? clipTeams.map(teamTheme).filter(Boolean).slice(0, 1) : [], stockClips, faceRequired, archive, opener,
         accent: lane.captionHighlight, outputPath: video, workDir, logger
       });
       // A CC BY track has to be credited in the description (utils/music.js).
@@ -934,6 +981,11 @@ async function passedPhotos({ lane, story, year, groups }) {
   return out;
 }
 
+// A name is never written small: "a secretary" is nobody a viewer could look for.
+const isNamed = (text, word) => {
+  const as = String(text).split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+/u, '')).filter((w) => bare(w) === word);
+  return as.length > 0 && as.every((w) => /^\p{Lu}/u.test(w));
+};
 const tokens = (text) => new Set(String(text).split(/\s+/).map(bare).filter(Boolean));
 
 /**
@@ -991,6 +1043,8 @@ async function renderChecked({ lane, id, text, photos, opts, minPhotos, title, s
     const review = await reviewShort({ video, shots: rendered.shots, words: rendered.words, title, subject, lane: lane.name, nameOf, about, old, logger })
       .catch((e) => { logger.warn(`review: ${String(e.message).slice(0, 120)}`); return null; });
     if (!review) { await refuse(''); throw new CheckDown('no photo checker answered, so nothing is posted'); }
+    const front = new Set(o.opener || []);
+    if (front.size && !front.has(rendered.shots[0]?.image)) return refuse(`the opening shot is not ${subject}`);
     const missed = nameMismatches(rendered.shots, rendered.words, cast);
     for (const m of missed) logger.info(`review: "${m.name}" is said at ${m.at.toFixed(1)}s and is not on screen`);
     if (!review.bad.length && !missed.length) {
@@ -1008,6 +1062,7 @@ async function renderChecked({ lane, id, text, photos, opts, minPhotos, title, s
       ...o,
       chapters: o.chapters.map((c) => ({ ...c, photos: c.photos.filter((p) => !drop.has(p)) })).filter((c) => c.photos.length),
       faceRequired: o.faceRequired.filter((p) => !drop.has(p)),
+      opener: (o.opener || []).filter((p) => !drop.has(p)),
       // a rejected stock clip takes the stock clips out; a rejected archive clip, that footage
       stockClips: o.stockClips !== false && !missed.length && !review.bad.some((b) => b.clip && !b.archive),
       archive: missed.length ? [] : (o.archive || []).filter((v) => !review.bad.some((b) => b.archive && b.image === `archive:${v.title}`))
@@ -1091,9 +1146,12 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
   // the ordinary format. A test with its own bank (the megastar names) reads
   // real lines from those articles instead, minus anyone told this fortnight.
   const ownBank = lane.story?.bank;
+  const linesOnly = ownBank && !ownBank.propose;
+  const untold = async () => (sequelOf || pinned ? [] : (await storyBank(lane, [...done, ...oldTold], { n: 45, logger }).catch(() => [])).filter((b) => !failures.tired(failed, b.article)));
   const bank = sequelOf || pinned ? []
     : ownBank ? ownBank.articles.filter((a) => !failures.tired(failed, a) && !recent.has(fold(a.replace(/\([^)]*\)/g, '').trim()))).map((article) => ({ article }))
-      : variant ? [] : (await storyBank(lane, [...done, ...oldTold], { n: 45, logger }).catch(() => [])).filter((b) => !failures.tired(failed, b.article));
+      : variant ? [] : await untold();
+  if (ownBank?.propose) for (const b of await untold()) if (!bank.some((x) => x.article === b.article)) bank.push(b);
   if (bank.length) logger.info(`story bank: ${bank.slice(0, 8).map((b) => b.article).join(' | ')} …`);
   if (hot.length) logger.info(`trending: ${hot.slice(0, 12).join(' | ')} …`);
   const news = sequelOf || pinned || !lane.news ? [] : (await footballNews()).slice(0, 30);
@@ -1133,11 +1191,11 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
           // Given the names alone (11-16 Nov), the proposer invented an
           // episode for nearly every one; all were rejected and runs ended
           // with no story. propose() no longer sees the bank.
-          ...(round <= 2 || ownBank ? await bankStories(ai, research, lane, bank, { seed: `${new Date().toISOString().slice(0, 13)}-${round}`, ...(ownBank || {}), results })
+          ...(round <= 2 || linesOnly ? await bankStories(ai, research, lane, bank, { seed: `${new Date().toISOString().slice(0, 13)}-${round}`, ...(ownBank || {}), results })
             .catch((e) => { logger.info(`bank stories failed: ${String(e.message).slice(0, 80)}`); return []; }) : []),
           // A test with its own bank takes real lines only: from names alone the
           // proposer invented the megastars' lives (20 Nov preview).
-          ...(ownBank ? [] : await propose(ai, lane, avoid, round === 1 ? hot : [], round === 1 ? news : [], [], results))
+          ...(linesOnly ? [] : await propose(ai, lane, avoid, round === 1 ? hot : [], round === 1 ? news : [], [], results))
         ];
     } catch (error) {
       logger.warn(`proposal round ${round} failed: ${error.message}`);
@@ -1159,6 +1217,7 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       if (!pinned && SEXUAL_CASE.test(`${story.title} ${story.moment}`)) { logger.info(`skip ${subject}: a sexual-offence case`); continue; }
       // The megastar test is only those names.
       if (lane.story?.only && !lane.story.only.test(fold(`${subject} | ${story.article}`))) { logger.info(`skip ${subject}: not one of this test's names`); continue; }
+      if (!sequel && !pinned && lane.categoryId === '17' && isTrivia(story)) { logger.info(`skip ${subject}: a gesture, not a story ("${story.title}")`); continue; }
       if (!sequel && !pinned && (recent.has(fold(subject)) || takenThisRun.has(fold(subject)))) continue;
       // A story that keeps failing is left alone for a month: Jesús de Miguel's
       // was written and rendered in 13 of 24 runs (20-23 Dec) and never posted.
@@ -1243,6 +1302,13 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
         if (saved.length < minPhotos) { await dropDir(); await giveUp(`only ${saved.length} photo(s) passed the check`); continue; }
       }
 
+      // Before the script: its opening has to keep what the title promises.
+      if (!sequel && !pinned) {
+        const fitted = await fitTitle(ai, story, subject, brief);
+        if (!fitted) { await dropDir(); logger.info(`skip ${subject}: no title of ${TITLE.min}-${TITLE.max} characters ("${story.title}")`); continue; }
+        if (fitted !== story.title) logger.info(`title: "${story.title}" -> "${fitted}"`);
+        story.title = fitted;
+      }
       let text = await narrate(ai, { ...story, subject, writerNote: lane.story?.writerNote, ...(sequel ? { previously: sequel.previously, part: sequel.part } : {}) },
         brief, writer, lane.story?.words || DEFAULT_WORDS);
       if (!text) { await dropDir(); await giveUp('no clean narration'); continue; }
@@ -1283,7 +1349,7 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       // Nobody is named over somebody else's face: a person without a photo
       // that passed is described instead, or the story is not told.
       const said = tokens(text);
-      const named = plan.filter((x) => x.kind === 'person').map((x) => ({ article: x.article, says: sayings(x.words) })).filter((x) => x.says.some((w) => said.has(w)));
+      const named = plan.filter((x) => x.kind === 'person').map((x) => ({ article: x.article, says: sayings(x.words).filter((w) => isNamed(text, w)) })).filter((x) => x.says.some((w) => said.has(w)));
       const faceless = named.filter((x) => !beats.some((b) => b.article === x.article));
       if (faceless.length) {
         const who = faceless.map((x) => x.article).join(', ');
@@ -1321,6 +1387,8 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
       ]);
 
       const opts = { style: chooseStyle(lane, done), title, tag: sequel ? `Part ${sequel.part}` : null, chapters,
+        // the first thing on screen is who or what the story is about
+        opener: own.length ? own : mine,
         // fans of the story's own team, never random people (the first team the narration names)
         clipTeams: beats.filter((b) => b.kind === 'team').map((b) => b.article).slice(0, 1),
         // football: the subject's and every named person's photos must show a face
@@ -1840,4 +1908,4 @@ if (require.main === module) {
     .catch((e) => { logger.error(`story-short failed: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };
+module.exports = { isNamed, titleFits, fitTitle, isTrivia, makeStoryShort, hookProblem, promiseProblem, sharpenHook, sameEpisode, bankStories, propose, passedPhotos, renderChecked, teamFirst, subjectPhotos, __ownResults: ownResults, renderStills, chooseStyle, unsupportedSentences, parseJson, trending, seriesBrief, seriesPhotos };

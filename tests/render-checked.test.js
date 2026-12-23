@@ -14,7 +14,7 @@ Module._load = function load(request, parent, ...rest) {
   }
   return real.call(this, request, parent, ...rest);
 };
-const { renderChecked } = require('../scripts/autopilot/story-short');
+const { renderChecked, isNamed, hookProblem, titleFits, fitTitle, isTrivia } = require('../scripts/autopilot/story-short');
 Module._load = real;
 
 const lane = { name: 'Test', dataRoot: `data/test-${process.pid}`, categoryId: '17', voice: 'x' };
@@ -36,4 +36,35 @@ test('too few photos left: skipped', async () => { reviews = [bad('a', 'b', 'c')
 test('named and not on screen: skipped, whatever the reviewer says', async () => {
   reviews = [bad()];
   assert.match((await run({ people: [{ name: 'Gareth Bale', says: ['zidane'], photos: new Set(['other']) }] })).skip, /Gareth Bale is named/);
+});
+test('a short that does not open on its subject does not leave', async () => {
+  reviews = [bad()];
+  assert.match((await run({ opts: { style: 'v2', opener: ['b'] } })).skip, /opening shot is not Zidane/);
+  reviews = [bad()];
+  assert.ok((await run({ opts: { style: 'v2', opener: ['a'] } })).rendered);
+});
+
+test('titles are 40-60 characters, or rewritten, or refused', async () => {
+  const story = { title: 'Zidane Sent Off', moment: 'In 2006 Zidane was sent off.' };
+  const ai = (titles) => ({ generateText: async () => JSON.stringify({ titles }) });
+  const good = 'Zinedine Zidane Was Sent Off in His Last Match Ever';
+  assert.ok(titleFits(good));
+  assert.ok(!titleFits(story.title));
+  assert.strictEqual(await fitTitle(ai(['Too short', good]), story, 'Zinedine Zidane', { text: '' }), good);
+  assert.strictEqual(await fitTitle(ai(['The Captain Was Sent Off in His Very Last Match Ever']), story, 'Zinedine Zidane', { text: '' }), null);
+});
+
+test('gestures are refused, a gesture for someone who died is not', () => {
+  assert.ok(isTrivia({ title: 'Thierry Henry: Iwobi Dedicated Goal to His Mentor' }));
+  assert.ok(isTrivia({ title: 'David Beckham: The Scarf That Said No to the Glazers' }));
+  assert.ok(!isTrivia({ title: 'Iniesta', moment: 'He dedicated the goal to Dani Jarque, who had died in 2009.' }));
+  assert.ok(!isTrivia({ title: 'Rio Ferdinand banned eight months for missing drug test' }));
+});
+
+test('a role is not a name, a year is not a hook', () => {
+  const text = 'A secretary forged the list. Mucapor\u2019s men believed it.';
+  assert.ok(!isNamed(text, 'secretary'));
+  assert.ok(isNamed(text, 'mucapor') || isNamed(text, 'mucapors'));
+  assert.ok(hookProblem('275. That is when Emperor Aurelian was murdered by his own men.'));
+  assert.strictEqual(hookProblem('844. That is how many people died beside the dock.'), null);
 });

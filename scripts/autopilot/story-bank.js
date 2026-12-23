@@ -53,6 +53,12 @@ const BANKS = {
       'Pharaohs',
       'Crisis of the Third Century'
     ]
+  },
+  // From memory the proposer named ships with no article or an invented episode:
+  // 17 of 24 in the 23 Dec 2026 preview, which ended with no story.
+  'Viral Vault Clip': {
+    minViews: 3000,
+    categories: ['Maritime disasters', 'Ghost ships', 'Missing ships', 'Ships lost with all hands', 'Ocean liners']
   }
 };
 

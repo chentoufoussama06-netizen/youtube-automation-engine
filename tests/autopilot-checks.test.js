@@ -42,6 +42,15 @@ test('a name in the first breath owns the opening shot', () => {
   assert.strictEqual(shots[0].image, 'jose');
 });
 
+test('the subject opens the short, whoever is named first', () => {
+  const words = speak('Real Madrid were losing badly that night until Gareth Bale came on and scored twice.');
+  const meta = { w: 2000, h: 2000, faces: [[900, 700, 300, 300]], sharp: 300, fg: null };
+  const ranked = v2.rankPhotos({ other: { ...meta, sharp: 400 }, bale: meta });
+  const at = (o) => v2.planShots(words, 6, ranked, v2.resolveChapters(words, [{ names: ['bale'], photos: ['bale'] }]), new Set(['bale']), o)[0].image;
+  assert.strictEqual(at({}), 'other');
+  assert.strictEqual(at({ openOn: ['bale'] }), 'bale');
+});
+
 test('every shot is looked at, also when its photo comes back', () => {
   const plan = review.framesPlan([shot('z', 0, 2), shot('b', 2, 4), shot('z', 4, 6)], speak('a b c d e f g h i j k l m n o p'));
   assert.strictEqual(plan.length, 3);
