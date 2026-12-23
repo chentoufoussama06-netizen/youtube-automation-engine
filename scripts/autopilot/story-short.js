@@ -926,7 +926,7 @@ async function passedPhotos({ lane, story, year, groups }) {
       const cut = g.photos.filter((p) => !photos.includes(p));
       logger.info(`face check: ${g.name}: ${photos.length}/${g.photos.length} confirmed (${v.how})${cut.length ? `; out: ${cut.slice(0, 4).map((p) => p.title.slice(0, 50)).join(' | ')}` : ''}`);
     }
-    for (const p of photos) if (!items.has(p.path)) items.set(p.path, { ...p, shows: g.shows || g.name, team: g.team || null });
+    for (const p of photos.slice(0, 18)) if (!items.has(p.path)) items.set(p.path, { ...p, shows: g.shows || g.name, team: g.team || null });
   }
   if (!items.size) return out;
   const bad = await vetPhotos({ items: [...items.values()], story: `${story.title || ''}. ${story.moment}`, year, football, logger });
@@ -1212,8 +1212,8 @@ async function makeStoryShort(laneName, { dryRun = false, sequelOf = null, story
         logger.info(`${subject}: ${team ? `shown with ${team}` : 'no team in this story'}`);
       }
       const event = year ? await archival.eventPhotos(eventQueries(story.moment, subject, year), { year, must: eventKeys(story.moment, subject), limit: 6 }).catch(() => []) : [];
-      const pool = await subjectPhotos(archival, brief.title || story.article, subject, year, { football, team, need: minPhotos });
-      const found = [...new Map([...pool, ...event].map((x) => [x.title, x])).values()].slice(0, 20);
+      const pool = await subjectPhotos(archival, brief.title || story.article, subject, year, { football, team, need: football ? 16 : minPhotos });
+      const found = [...new Map([...pool, ...event].map((x) => [x.title, x])).values()].slice(0, 45);
       if (event.length) logger.info(`${subject}: ${event.length} photo(s) of the episode itself`);
       if (found.length < minPhotos) { await giveUp(`only ${found.length} usable photo(s)`); continue; }
 
@@ -1518,7 +1518,7 @@ async function beatPhotos(archival, plan, year, { football = false, subject = ''
       if (ok.length && words.length) out.push({ names: [...new Set(words)], photos: ok, article: item.article, kind: item.kind });
       continue;
     }
-    const gathered = await archival.gatherForArticle(item.article, item.article.replace(/\([^)]*\)/g, '').trim(), { total: 20 }).catch(() => []);
+    const gathered = await archival.gatherForArticle(item.article, item.article.replace(/\([^)]*\)/g, '').trim(), { total: 25, year: item.kind === 'person' ? year : null }).catch(() => []);
     const ref = item.kind === 'person' ? gathered.find((x) => x.source === 'main') : null;
     let found = gathered
       .filter((x) => !OFF_TOPIC.test(x.title) && !SNAPSHOT.test(x.title) && !(football && item.kind === 'person' && NOT_THE_PLAYER.test(x.title)))
@@ -1627,10 +1627,11 @@ async function subjectPhotos(archival, article, subject, year, { football = fals
   const fullName = titleKeys(subject, 'person').filter((w) => !/^(junior|jr|filho|neto|sr)$/.test(w));
   const named = (x) => x.source === 'main' || x.source === 'category'
     || (kind === 'person' ? hasAll(x.title, fullName) : hasKey(x.title, [folded(subjectKey(subject))]));
-  const gathered = await archival.gatherForArticle(article, subject, { total: 40 }).catch(() => []);
+  const gathered = await archival.gatherForArticle(article, subject, { total: kind === 'person' && year ? 70 : 40, year: kind === 'person' ? year : null }).catch(() => []);
   // The story's own team, asked for by name: the general photos of a famous
   // player are mostly another club's or his country's.
-  if (kind === 'person' && team) {
+  const withTeam = team ? gathered.filter((x) => folded(`${x.title} ${x.description || ''} ${x.categories || ''}`).includes(folded(subjectKey(team)))) : [];
+  if (kind === 'person' && team && withTeam.length < need) {
     const more = await archival.fetchArchivalImages(`${subject} ${subjectKey(team)}`, { must: [subjectKey(subject)], bonus: [subjectKey(team)] }, { limit: 15 }).catch(() => []);
     const have = new Set(gathered.map((x) => x.title));
     gathered.push(...more.filter((x) => !have.has(x.title)).map((x) => ({ ...x, source: 'search' })));
@@ -1652,7 +1653,7 @@ async function subjectPhotos(archival, article, subject, year, { football = fals
     ? [[year - 4, year + 1], [year - 8, year + 1], [-Infinity, year + 1]]
     // Football stops at 6 years: Neymar's 2021 final was told over photos of him
     // as a teenager. Elsewhere any earlier photo may be all there is.
-    : [[year - 3, year + 1], [year - 3, year + 3], ...(football ? [[year - 6, year + 3]] : [[year - 10, year + 3], [-Infinity, year + 3]])];
+    : [[year - 3, year + 1], [year - 3, year + 3], ...(football ? [[year - 6, year + 4]] : [[year - 10, year + 3], [-Infinity, year + 3]])];
   for (const [i, [lo, hi]] of tiers.entries()) {
     const last = i === tiers.length - 1;
     const pick = all.filter((x) => (x.year ? x.year >= lo && x.year <= hi : last));

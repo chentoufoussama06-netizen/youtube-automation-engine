@@ -415,6 +415,7 @@ class ArchivalImageService {
       const data = await this._api({ action: 'query', titles: `File:${p18}`, ...fileInfo }).catch(() => null);
       add(this._acceptPages(Object.values(data?.query?.pages || {})), 'main');
     }
+    if (category && opts.year) add(await this.yearPhotos(category, opts.year, Math.max(10, total - 15)), 'category');
     add(await this.fetchArticleImages(articleTitle, { limit: total }), 'article');
     if (category && found.length < total) {
       const data = await this._api({
@@ -428,6 +429,36 @@ class ArchivalImageService {
     }
     this.logger.info(`"${articleTitle}": ${found.length} image(s) (main image ${p18 ? 'yes' : 'no'}, category ${category || 'none'}${multiWord ? '' : ', no filename search for a one-word name'})`);
     return found;
+  }
+
+  /**
+   * A famous person's photos from around `year`: Commons keeps them in
+   * "<name> by year" -> "<name> in 2018", which the category itself does not
+   * list. Harry Kane's own category holds 20 files, a Tube platform and a mural
+   * among them; his year folders hold some 200 (23 Dec 2026). Nearest years first.
+   */
+  async yearPhotos(category, year, limit = 30) {
+    try {
+      const data = await this._api({ action: 'query', list: 'categorymembers', cmtitle: `Category:${category} by year`, cmtype: 'subcat', cmlimit: '60' });
+      const folders = (data.query?.categorymembers || [])
+        .map((c) => ({ title: c.title, year: Number((c.title.match(/\b(1[89]\d{2}|20\d{2})\b/) || [])[1]) }))
+        .filter((c) => c.year && c.year >= year - 6 && c.year <= year + 3)
+        // the year after shows the same man; two years before may be another club
+        .sort((a, b) => Math.abs(a.year - year) - Math.abs(b.year - year) || b.year - a.year).slice(0, 6);
+      const out = [];
+      for (const f of folders) {
+        if (out.length >= limit) break;
+        const got = await this._api({
+          action: 'query', generator: 'categorymembers', gcmtitle: f.title, gcmtype: 'file', gcmlimit: '50',
+          prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '1920'
+        }).catch(() => null);
+        out.push(...this._acceptPages(Object.values(got?.query?.pages || {})).map((p) => ({ ...p, year: f.year })));
+      }
+      if (out.length) this.logger.info(`"${category}": ${Math.min(out.length, limit)} photo(s) from its year folders (${folders.map((f) => f.year).join(', ')})`);
+      return out.slice(0, limit);
+    } catch {
+      return [];
+    }
   }
 
   /**

@@ -100,7 +100,7 @@ async function vetPhotos({ items, story, year, football, logger = console }) {
   for (const it of items) {
     try { look.push({ ...it, data: await small(it.path) }); } catch { bad.set(it.path, 'unreadable'); }
   }
-  const SIZE = 12;
+  const SIZE = 20;
   for (let i = 0; i < look.length; i += SIZE) {
     const batch = look.slice(i, i + SIZE);
     const answer = await askVision({
