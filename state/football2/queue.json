@@ -2158,6 +2158,20 @@
       "shortTitle": "Antigonus Killed at the Battle of Ipsus",
       "article": "Antigonus I Monophthalmus",
       "categoryId": "27"
+    },
+    {
+      "id": "story-agis-iv-spartan-king-agi",
+      "topic": "Spartan king Agis IV was executed after his attempted reforms failed in 241 BCE.",
+      "keywords": [
+        "Agis IV",
+        "ancient history",
+        "roman empire",
+        "history"
+      ],
+      "status": "short",
+      "shortTitle": "Spartan King Agis IV Executed After Failed Reforms",
+      "article": "Agis IV",
+      "categoryId": "27"
     }
   ]
 }
