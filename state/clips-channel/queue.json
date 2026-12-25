@@ -769,6 +769,20 @@
       "shortTitle": "Hampshire hit a mine, killing Lord Kitchener",
       "article": "HMS Hampshire (1903)",
       "categoryId": "27"
+    },
+    {
+      "id": "story-princess-alice-the-pleasure-ste",
+      "topic": "The pleasure steamer collided with the collier Bywell Castle on the Thames in 1878, sinking within minutes and killing over 600 passengers.",
+      "keywords": [
+        "Princess Alice",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Princess Alice disaster – 600+ died in a Thames collision",
+      "article": "Sinking of SS Princess Alice",
+      "categoryId": "27"
     }
   ]
 }
