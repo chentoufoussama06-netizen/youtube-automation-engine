@@ -783,6 +783,20 @@
       "shortTitle": "Princess Alice disaster – 600+ died in a Thames collision",
       "article": "Sinking of SS Princess Alice",
       "categoryId": "27"
+    },
+    {
+      "id": "story-wakashio-in-2020-the-japa",
+      "topic": "In 2020 the Japanese bulk carrier Wakashio ran aground on a coral reef off Mauritius, leaking oil and sparking an international environmental crisis.",
+      "keywords": [
+        "Wakashio",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Wakashio ran aground, sparking a massive reef oil spill",
+      "article": "MV Wakashio oil spill",
+      "categoryId": "27"
     }
   ]
 }
