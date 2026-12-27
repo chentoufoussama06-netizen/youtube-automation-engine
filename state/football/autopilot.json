@@ -1094,6 +1094,12 @@
       "id": "story-vinicius-junior-on-21-february-2",
       "url": "https://www.youtube.com/watch?v=xskcWct_xHE",
       "variant": "megastar"
+    },
+    {
+      "at": "2026-12-27T01:55:56.250Z",
+      "event": "romano",
+      "id": "story-romano-week-2026-12-27",
+      "url": "https://www.youtube.com/watch?v=lHit8wJzk60"
     }
   ],
   "pendingLinks": [],
@@ -1136,8 +1142,8 @@
     }
   },
   "romano": {
-    "day": "2026-12-20",
-    "id": "story-romano-week-2026-12-20",
-    "url": "https://www.youtube.com/watch?v=EIjFDUZKN7w"
+    "day": "2026-12-27",
+    "id": "story-romano-week-2026-12-27",
+    "url": "https://www.youtube.com/watch?v=lHit8wJzk60"
   }
 }

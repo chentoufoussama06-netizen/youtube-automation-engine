@@ -797,6 +797,20 @@
       "shortTitle": "Wakashio ran aground, sparking a massive reef oil spill",
       "article": "MV Wakashio oil spill",
       "categoryId": "27"
+    },
+    {
+      "id": "story-president-coolidge-in-1942-the-luxu",
+      "topic": "In 1942 the luxury liner President Coolidge struck a mine in the Pacific and sank, yet most of the 1,100 passengers survived.",
+      "keywords": [
+        "President Coolidge",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "President Coolidge hit a mine and sank – most survived",
+      "article": "SS President Coolidge",
+      "categoryId": "27"
     }
   ]
 }
