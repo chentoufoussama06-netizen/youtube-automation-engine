@@ -811,6 +811,20 @@
       "shortTitle": "President Coolidge hit a mine and sank – most survived",
       "article": "SS President Coolidge",
       "categoryId": "27"
+    },
+    {
+      "id": "story-sultana-in-1865-the-miss",
+      "topic": "In 1865 the Mississippi River steamboat suffered a boiler explosion, killing an estimated 1,800 Union soldiers – the deadliest maritime disaster in U.S. history.",
+      "keywords": [
+        "Sultana",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Sultana explosion – America’s deadliest river disaster",
+      "article": "Sultana (steamboat)",
+      "categoryId": "27"
     }
   ]
 }
