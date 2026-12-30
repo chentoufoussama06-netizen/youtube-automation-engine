@@ -825,6 +825,20 @@
       "shortTitle": "Sultana explosion – America’s deadliest river disaster",
       "article": "Sultana (steamboat)",
       "categoryId": "27"
+    },
+    {
+      "id": "story-ville-du-havre-in-1873-the-fren",
+      "topic": "In 1873 the French steamer Ville du Havre collided with the Scottish clipper Loch Earn in the Atlantic, sinking in minutes.",
+      "keywords": [
+        "Ville du Havre",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Ville du Havre sank after colliding with a clipper",
+      "article": "SS Ville du Havre",
+      "categoryId": "27"
     }
   ]
 }
