@@ -839,6 +839,20 @@
       "shortTitle": "Ville du Havre sank after colliding with a clipper",
       "article": "SS Ville du Havre",
       "categoryId": "27"
+    },
+    {
+      "id": "story-amoco-cadiz-the-supertanker",
+      "topic": "The supertanker ran aground off the coast of Brittany in 1978, spilling 2.3 million gallons of oil – one of the worst environmental disasters in history.",
+      "keywords": [
+        "Amoco Cadiz",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Amoco Cadiz grounded, creating massive oil spill",
+      "article": "Amoco Cadiz oil spill",
+      "categoryId": "27"
     }
   ]
 }
