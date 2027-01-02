@@ -853,6 +853,20 @@
       "shortTitle": "Amoco Cadiz grounded, creating massive oil spill",
       "article": "Amoco Cadiz oil spill",
       "categoryId": "27"
+    },
+    {
+      "id": "story-morro-castle-the-luxury-liner",
+      "topic": "The luxury liner caught fire and sank just off the New Jersey coast in 1934, killing 137 people.",
+      "keywords": [
+        "Morro Castle",
+        "shipwreck",
+        "maritime history",
+        "ocean mysteries"
+      ],
+      "status": "short",
+      "shortTitle": "Morro Castle burned at sea, 137 perished",
+      "article": "SS Morro Castle (1930)",
+      "categoryId": "27"
     }
   ]
 }
